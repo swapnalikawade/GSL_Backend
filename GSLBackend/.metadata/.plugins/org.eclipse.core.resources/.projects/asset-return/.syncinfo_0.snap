@@ -1,0 +1,13 @@
+ler: Exit
+     dvi:           {DIF_INSTALLDEVICEFILES - exit(0x00000000)} 13:58:30.108
+     dvi:           {_SCAN_FILE_QUEUE} 13:58:30.109
+     flq:                File 'C:\WINDOWS\system32\DRIVERS\UMDF\WpdFs.dll' pruned from copy.
+     dvi:           {_SCAN_FILE_QUEUE - exit(0x00000000)} 13:58:30.209
+     flq:           {FILE_QUEUE_COMMIT} 13:58:30.211
+     flq:           {FILE_QUEUE_COMMIT - exit(0x00000000)} 13:58:30.211
+     dvi:           {DIF_REGISTER_COINSTALLERS} 13:58:30.212
+     dvi:                Reset Device: Resetting device configuration. 13:58:30.213
+     dvi:                Reset Device: Resetting device configuration completed. 13:58:30.214
+     dvi:                CoInstaller 1: Enter 13:58:30.216
+     dvi:                CoInstaller 1: Exit
+     dvi:                Class in

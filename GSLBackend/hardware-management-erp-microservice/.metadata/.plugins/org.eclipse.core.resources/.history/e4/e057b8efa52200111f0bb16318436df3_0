@@ -1,0 +1,24 @@
+
+
+spring.application.name=asset-allocation-microservice
+server.port=8304
+
+# database configuration 
+spring.jpa.properties.hibernate.dialect = org.hibernate.dialect.MySQLDialect
+spring.datasource.url=jdbc:mysql://localhost:3306/gsl_hardware_management
+spring.datasource.username=root
+spring.datasource.password=2004
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql = true
+
+#eureka server configuration
+eureka.instance.prefer-ip-address=true
+eureka.client.fetch-registry=true
+eureka.client.register-with-eureka=true
+eureka.client.service-url.defaultZone=http://localhost:8182/eureka
+
+# mysql connection pool
+spring.datasource.hikari.maximum-pool-size=2
+spring.datasource.hikari.minimum-idle=1
+spring.datasource.hikari.idle-timeout=20000
+spring.datasource.hikari.max-lifetime=600000

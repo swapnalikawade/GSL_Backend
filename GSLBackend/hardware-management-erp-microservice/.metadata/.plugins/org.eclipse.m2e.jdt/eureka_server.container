@@ -1,0 +1,1084 @@
+oadSampleCSV() {
+    if (!this.tableData.length) {
+      this.toast.danger('No data to download!', 'Error', 4000);
+      return;
+    }
+
+    const headers = [
+      'PO ID',
+      'PO Number',
+      'Expected Delivery Date',
+      'Vendor Name',
+      'Vendor Contact No',
+      'Vendor GST No',
+      'Shipping Address',
+      'Asset Type',
+      'Asset Make',
+      'Asset Model',
+      'Quantity',
+      'Unit Price',
+      'Discount %',
+      'GST %',
+      'Tax Amount',
+      'Sub Total',
+      'Total Discount',
+      'Total Tax',
+      'Shipping Charges',
+      'Grand Total',
+      'Advance Paid',
+      'Balance Amount',
+      'Approved By',
+      'Approved Date',
+      'Remarks',
+      'Payment Status',
+      'Payment Mode',
+      'Transaction Reference',
+      'Created Date',
+      'Updated Date',
+      'Created By',
+      'Status',
+    ];
+
+    const csvRows = [headers.join(',')];
+
+    this.tableData.forEach((row) => {
+      const rowData = [
+        row.purchaseOrderId,
+        row.purchaseOrderNo,
+        row.purchaseOrderexpectedDeliveryDate,
+        row.purchaseOrdervendorName,
+        row.purchaseOrdervendorContactNo,
+        row.purchaseOrdervendorGSTNo,
+        row.purchaseOrdershippingAddress,
+        row.purchaseOrderassetType,
+        row.purchaseOrderassetMake,
+        row.purchaseOrderassetModel,
+        row.purchaseOrderquantity,
+        row.purchaseOrderunitPrice,
+        row.purchaseOrderdiscount,
+        row.purchaseOrdergstPercentage,
+        row.purchaseOrdertaxAmount,
+        row.purchaseOrdersubTotal,
+        row.purchaseOrdertotalDiscount,
+        row.purchaseOrdertotalTax,
+        row.purchaseOrdershippingCharges,
+        row.purchaseOrdergrandTotal,
+        row.purchaseOrderadvancePaid,
+        row.purchaseOrderbalanceAmount,
+        row.purchaseOrderapprovedBy,
+        row.purchaseOrderapprovedDate,
+        row.purchaseOrderremarks,
+        row.purchaseOrderpaymentStatus,
+        row.purchaseOrderpaymentMode,
+        row.purchaseOrdertransactionReference,
+        row.purchaseOrdercreatedDate,
+        row.purchaseOrderupdatedDate,
+        row.purchaseOrdercreatedBy,
+        row.purchaseOrderstatus,
+      ];
+
+      csvRows.push(rowData.join(','));
+    });
+
+    const blob = new Blob([csvRows.join('\n')], { type: 'text/csv' });
+
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'purchase_orders.csv';
+
+    link.click();
+
+    URL.revokeObjectURL(link.href);
+  }
+
+  //bulk export buttons function
+
+  // Reset all filters
+
+  //startDate: string = '';
+  //endDate: string = '';
+  //fileType: string = 'csv';
+  // Get File (export logic)
+
+  exportFilteredCSV(data: TableRow[]) {
+    const today = new Date();
+    const formattedDate = `${today.getDate()}/${today.getMonth() + 1}/${today.getFullYear()}`;
+
+    const csvRows: string[] = [];
+
+    // â­ Row 1 â†’ Company Name
+    csvRows.push(this.headCompanyName || 'Company Name');
+
+    // â­ Row 2 â†’ Date
+    csvRows.push(`Date:,${formattedDate}`);
+
+    // Empty row
+    csvRows.push('');
+
+    // â­ Header
+    const headers = [
+      'PO ID',
+      'PO Number',
+      'Expected Delivery Date',
+      'Vendor Name',
+      'Vendor Contact No',
+      'Vendor GST No',
+      'Shipping Address',
+      'Asset Type',
+      'Asset Make',
+      'Asset Model',
+      'Quantity',
+      'Unit Price',
+      'Discount %',
+      'GST %',
+      'Tax Amount',
+      'Sub Total',
+      'Total Discount',
+      'Total Tax',
+      'Shipping Charges',
+      'Grand Total',
+      'Advance Paid',
+      'Balance Amount',
+      'Approved By',
+      'Approved Date',
+      'Remarks',
+      'Payment Status',
+      'Payment Mode',
+      'Transaction Reference',
+      'Created Date',
+      'Updated Date',
+      'Created By',
+      'Status',
+    ];
+
+    csvRows.push(headers.join(','));
+
+    // â­ Data rows
+    data.forEach((row) => {
+      const rowData = [
+        row.purchaseOrderId,
+        row.purchaseOrderNo,
+        row.purchaseOrderexpectedDeliveryDate,
+        row.purchaseOrdervendorName,
+        row.purchaseOrdervendorContactNo,
+        row.purchaseOrdervendorGSTNo,
+        row.purchaseOrdershippingAddress,
+        row.purchaseOrderassetType,
+        row.purchaseOrderassetMake,
+        row.purchaseOrderassetModel,
+        row.purchaseOrderquantity,
+        row.purchaseOrderunitPrice,
+        row.purchaseOrderdiscount,
+        row.purchaseOrdergstPercentage,
+        row.purchaseOrdertaxAmount,
+        row.purchaseOrdersubTotal,
+        row.purchaseOrdertotalDiscount,
+        row.purchaseOrdertotalTax,
+        row.purchaseOrdershippingCharges,
+        row.purchaseOrdergrandTotal,
+        row.purchaseOrderadvancePaid,
+        row.purchaseOrderbalanceAmount,
+        row.purchaseOrderapprovedBy,
+        row.purchaseOrderapprovedDate,
+        row.purchaseOrderremarks,
+        row.purchaseOrderpaymentStatus,
+        row.purchaseOrderpaymentMode,
+        row.purchaseOrdertransactionReference,
+        row.purchaseOrdercreatedDate,
+        row.purchaseOrderupdatedDate,
+        row.purchaseOrdercreatedBy,
+        row.purchaseOrderstatus,
+      ];
+
+      csvRows.push(rowData.join(','));
+    });
+
+    // â­ Create CSV
+    const csvData = csvRows.join('\n');
+
+    const blob = new Blob([csvData], {
+      type: 'text/csv;charset=utf-8;',
+    });
+
+    saveAs(blob, 'Filtered_Purchase_Order_Report.csv');
+  }
+
+  exportFilteredExcel(data: TableRow[]) {
+    const wsData: any[] = [];
+
+    // â­ Row 1 â†’ Company Name
+    wsData.push([this.headCompanyName || 'Company Name']);
+
+    // â­ Row 2 â†’ Date
+    const today = new Date();
+    const formattedDate = `${today.getDate()}/${today.getMonth() + 1}/${today.getFullYear()}`;
+
+    wsData.push(['Date:', formattedDate]);
+
+    // Empty row
+    wsData.push([]);
+
+    // â­ Header
+    wsData.push([
+      'PO ID',
+      'PO Number',
+      'Expected Delivery Date',
+      'Vendor Name',
+      'Vendor Contact No',
+      'Vendor GST No',
+      'Shipping Address',
+      'Asset Type',
+      'Asset Make',
+      'Asset Model',
+      'Quantity',
+      'Unit Price',
+      'Discount %',
+      'GST %',
+      'Tax Amount',
+      'Sub Total',
+      'Total Discount',
+      'Total Tax',
+      'Shipping Charges',
+      'Grand Total',
+      'Advance Paid',
+      'Balance Amount',
+      'Approved By',
+      'Approved Date',
+      'Remarks',
+      'Payment Status',
+      'Payment Mode',
+      'Transaction Reference',
+      'Created Date',
+      'Updated Date',
+      'Created By',
+      'Status',
+    ]);
+
+    // â­ Data rows
+    data.forEach((row) => {
+      wsData.push([
+        row.purchaseOrderId,
+        row.purchaseOrderNo,
+        row.purchaseOrderexpectedDeliveryDate,
+        row.purchaseOrdervendorName,
+        row.purchaseOrdervendorContactNo,
+        row.purchaseOrdervendorGSTNo,
+        row.purchaseOrdershippingAddress,
+        row.purchaseOrderassetType,
+        row.purchaseOrderassetMake,
+        row.purchaseOrderassetModel,
+        row.purchaseOrderquantity,
+        row.purchaseOrderunitPrice,
+        row.purchaseOrderdiscount,
+        row.purchaseOrdergstPercentage,
+        row.purchaseOrdertaxAmount,
+        row.purchaseOrdersubTotal,
+        row.purchaseOrdertotalDiscount,
+        row.purchaseOrdertotalTax,
+        row.purchaseOrdershippingCharges,
+        row.purchaseOrdergrandTotal,
+        row.purchaseOrderadvancePaid,
+        row.purchaseOrderbalanceAmount,
+        row.purchaseOrderapprovedBy,
+        row.purchaseOrderapprovedDate,
+        row.purchaseOrderremarks,
+        row.purchaseOrderpaymentStatus,
+        row.purchaseOrderpaymentMode,
+        row.purchaseOrdertransactionReference,
+        row.purchaseOrdercreatedDate,
+        row.purchaseOrderupdatedDate,
+        row.purchaseOrdercreatedBy,
+        row.purchaseOrderstatus,
+      ]);
+    });
+
+    // Create worksheet
+    const worksheet: XLSX.WorkSheet = XLSX.utils.aoa_to_sheet(wsData);
+
+    // â­ Column width
+    worksheet['!cols'] = [
+      { wch: 18 },
+      { wch: 18 },
+      { wch: 20 },
+      { wch: 20 },
+      { wch: 18 },
+      { wch: 18 },
+      { wch: 25 },
+      { wch: 18 },
+      { wch: 18 },
+      { wch: 18 },
+      { wch: 10 },
+      { wch: 12 },
+      { wch: 10 },
+      { wch: 10 },
+      { wch: 12 },
+      { wch: 12 },
+      { wch: 12 },
+      { wch: 12 },
+      { wch: 15 },
+      { wch: 15 },
+      { wch: 15 },
+      { wch: 15 },
+      { wch: 18 },
+      { wch: 18 },
+      { wch: 20 },
+      { wch: 18 },
+      { wch: 18 },
+      { wch: 22 },
+      { wch: 18 },
+      { wch: 18 },
+      { wch: 18 },
+      { wch: 10 },
+    ];
+
+    // Create workbook
+    const workbook: XLSX.WorkBook = XLSX.utils.book_new();
+
+    XLSX.utils.book_append_sheet(
+      workbook,
+      worksheet,
+      'Filtered Purchase Orders',
+    );
+
+    // Export
+    const excelBuffer: any = XLSX.write(workbook, {
+      bookType: 'xlsx',
+      type: 'array',
+    });
+
+    const blob = new Blob([excelBuffer], {
+      type: 'application/octet-stream',
+    });
+
+    saveAs(blob, 'Filtered_Purchase_Order_Report.xlsx');
+  }
+
+  exportFilteredPDF(data: TableRow[]) {
+    const doc = new jsPDF('l', 'pt', 'a4');
+
+    // â­ Title
+    doc.setFontSize(22);
+    doc.setTextColor(0, 70, 140);
+
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const titleX = pageWidth / 2;
+
+    doc.text('Purchase Order Records', titleX, 60, { align: 'center' });
+
+    const titleWidth = doc.getTextWidth('Purchase Order Records');
+    doc.line(titleX - titleWidth / 2, 65, titleX + titleWidth / 2, 65);
+
+    // â­ Company Name + Date
+    doc.setFontSize(14);
+
+    const today = new Date();
+    const dateStr = `${today.getDate()}/${today.getMonth() + 1}/${today.getFullYear()}`;
+
+    doc.text(this.headCompanyName || 'Company Name', 40, 100);
+    doc.text(dateStr, pageWidth - 40, 100, { align: 'right' });
+
+    // â­ Table
+    autoTable(doc, {
+      startY: 120,
+
+      head: [
+        [
+          'PO ID',
+          'PO Number',
+          'Expected Delivery Date',
+          'Vendor Name',
+          'Vendor Contact No',
+          'Vendor GST No',
+          'Shipping Address',
+          'Asset Type',
+          'Asset Make',
+          'Asset Model',
+          'Quantity',
+          'Unit Price',
+          'Discount %',
+          'GST %',
+          'Tax Amount',
+          'Sub Total',
+          'Total Discount',
+          'Total Tax',
+          'Shipping Charges',
+          'Grand Total',
+          'Advance Paid',
+          'Balance Amount',
+          'Approved By',
+          'Approved Date',
+          'Remarks',
+          'Payment Status',
+          'Payment Mode',
+          'Transaction Reference',
+          'Created Date',
+          'Updated Date',
+          'Created By',
+          'Status',
+        ],
+      ],
+
+      body: data.map((row) => [
+        row.purchaseOrderId,
+        row.purchaseOrderNo,
+        row.purchaseOrderexpectedDeliveryDate,
+        row.purchaseOrdervendorName,
+        row.purchaseOrdervendorContactNo,
+        row.purchaseOrdervendorGSTNo,
+        row.purchaseOrdershippingAddress,
+        row.purchaseOrderassetType,
+        row.purchaseOrderassetMake,
+        row.purchaseOrderassetModel,
+        row.purchaseOrderquantity,
+        row.purchaseOrderunitPrice,
+        row.purchaseOrderdiscount,
+        row.purchaseOrdergstPercentage,
+        row.purchaseOrdertaxAmount,
+        row.purchaseOrdersubTotal,
+        row.purchaseOrdertotalDiscount,
+        row.purchaseOrdertotalTax,
+        row.purchaseOrdershippingCharges,
+        row.purchaseOrdergrandTotal,
+        row.purchaseOrderadvancePaid,
+        row.purchaseOrderbalanceAmount,
+        row.purchaseOrderapprovedBy,
+        row.purchaseOrderapprovedDate,
+        row.purchaseOrderremarks,
+        row.purchaseOrderpaymentStatus,
+        row.purchaseOrderpaymentMode,
+        row.purchaseOrdertransactionReference,
+        row.purchaseOrdercreatedDate,
+        row.purchaseOrderupdatedDate,
+        row.purchaseOrdercreatedBy,
+        row.purchaseOrderstatus,
+      ]),
+
+      theme: 'grid',
+
+      headStyles: {
+        fillColor: [0, 92, 179],
+        textColor: [255, 255, 255],
+        halign: 'center',
+        fontSize: 10,
+      },
+
+      bodyStyles: {
+        halign: 'center',
+        textColor: [0, 0, 0],
+        fontSize: 9,
+      },
+
+      styles: {
+        lineWidth: 0.5,
+        lineColor: [0, 0, 0],
+        valign: 'middle',
+      },
+
+      margin: { top: 120, left: 20, right: 20 },
+    });
+
+    doc.save('Filtered_Purchase_Order_Report.pdf');
+  }
+}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    /** numeric strings */
+type NumberType = "float32" | "float64" | "int8" | "uint8" | "int16" | "uint16" | "int32" | "uint32"
+
+/** string strings */
+type StringType = "string" | "timestamp"
+
+/** Generic JTD Schema without inference of the represented type */
+export type SomeJTDSchemaType = (
+  | // ref
+  {ref: string}
+  // primitives
+  | {type: NumberType | StringType | "boolean"}
+  // enum
+  | {enum: string[]}
+  // elements
+  | {elements: SomeJTDSchemaType}
+  // values
+  | {values: SomeJTDSchemaType}
+  // properties
+  | {
+      properties: Record<string, SomeJTDSchemaType>
+      optionalProperties?: Record<string, SomeJTDSchemaType>
+      additionalProperties?: boolean
+    }
+  | {
+      properties?: Record<string, SomeJTDSchemaType>
+      optionalProperties: Record<string, SomeJTDSchemaType>
+      additionalProperties?: boolean
+    }
+  // discriminator
+  | {discriminator: string; mapping: Record<string, SomeJTDSchemaType>}
+  // empty
+  // NOTE see the end of
+  // https://github.com/typescript-eslint/typescript-eslint/issues/2063#issuecomment-675156492
+  // eslint-disable-next-line @typescript-eslint/ban-types
+  | {}
+) & {
+  nullable?: boolean
+  metadata?: Record<string, unknown>
+  definitions?: Record<string, SomeJTDSchemaType>
+}
+
+/** required keys of an object, not undefined */
+type RequiredKeys<T> = {
+  [K in keyof T]-?: undefined extends T[K] ? never : K
+}[keyof T]
+
+/** optional or undifined-able keys of an object */
+type OptionalKeys<T> = {
+  [K in keyof T]-?: undefined extends T[K] ? K : never
+}[keyof T]
+
+/** type is true if T is a union type */
+type IsUnion_<T, U extends T = T> = false extends (
+  T extends unknown ? ([U] extends [T] ? false : true) : never
+)
+  ? false
+  : true
+type IsUnion<T> = IsUnion_<T>
+
+/** type is true if T is identically E */
+type TypeEquality<T, E> = [T] extends [E] ? ([E] extends [T] ? true : false) : false
+
+/** type is true if T or null is identically E or null*/
+type NullTypeEquality<T, E> = TypeEquality<T | null, E | null>
+
+/** gets only the string literals of a type or null if a type isn't a string literal */
+type EnumString<T> = [T] extends [never]
+  ? null
+  : T extends string
+  ? string extends T
+    ? null
+    : T
+  : null
+
+/** true if type is a union of string literals */
+type IsEnum<T> = null extends EnumString<T> ? false : true
+
+/** true only if all types are array types (not tuples) */
+// NOTE relies on the fact that tuples don't have an index at 0.5, but arrays
+// have an index at every number
+type IsElements<T> = false extends IsUnion<T>
+  ? [T] extends [readonly unknown[]]
+    ? undefined extends T[0.5]
+      ? false
+      : true
+    : false
+  : false
+
+/** true if the the type is a values type */
+type IsValues<T> = false extends IsUnion<T> ? TypeEquality<keyof T, string> : false
+
+/** true if type is a properties type and Union is false, or type is a discriminator type and Union is true */
+type IsRecord<T, Union extends boolean> = Union extends IsUnion<T>
+  ? null extends EnumString<keyof T>
+    ? false
+    : true
+  : false
+
+/** true if type represents an empty record */
+type IsEmptyRecord<T> = [T] extends [Record<string, never>]
+  ? [T] extends [never]
+    ? false
+    : true
+  : false
+
+/** actual schema */
+export type JTDSchemaType<T, D extends Record<string, unknown> = Record<string, never>> = (
+  | // refs - where null wasn't specified, must match exactly
+  (null extends EnumString<keyof D>
+      ? never
+      :
+          | ({[K in keyof D]: [T] extends [D[K]] ? {ref: K} : never}[keyof D] & {nullable?: false})
+          // nulled refs - if ref is nullable and nullable is specified, then it can
+          // match either null or non-null definitions
+          | (null extends T
+              ? {
+                  [K in keyof D]: [Exclude<T, null>] extends [Exclude<D[K], null>]
+                    ? {ref: K}
+                    : never
+                }[keyof D] & {nullable: true}
+              : never))
+  // empty - empty schemas also treat nullable differently in that it's now fully ignored
+  | (unknown extends T ? {nullable?: boolean} : never)
+  // all other types // numbers - only accepts the type number
+  | ((true extends NullTypeEquality<T, number>
+      ? {type: NumberType}
+      : // booleans - accepts the type boolean
+      true extends NullTypeEquality<T, boolean>
+      ? {type: "boolean"}
+      : // strings - only accepts the type string
+      true extends NullTypeEquality<T, string>
+      ? {type: StringType}
+      : // strings - only accepts the type Date
+      true extends NullTypeEquality<T, Date>
+      ? {type: "timestamp"}
+      : // enums - only accepts union of string literals
+      // TODO we can't actually check that everything in the union was specified
+      true extends IsEnum<Exclude<T, null>>
+      ? {enum: EnumString<Exclude<T, null>>[]}
+      : // arrays - only accepts arrays, could be array of unions to be resolved later
+      true extends IsElements<Exclude<T, null>>
+      ? T extends readonly (infer E)[]
+        ? {
+            elements: JTDSchemaType<E, D>
+          }
+        : never
+      : // empty properties
+      true extends IsEmptyRecord<Exclude<T, null>>
+      ?
+          | {properties: Record<string, never>; optionalProperties?: Record<string, never>}
+          | {optionalProperties: Record<string, never>}
+      : // values
+      true extends IsValues<Exclude<T, null>>
+      ? T extends Record<string, infer V>
+        ? {
+            values: JTDSchemaType<V, D>
+          }
+        : never
+      : // properties
+      true extends IsRecord<Exclude<T, null>, false>
+      ? ([RequiredKeys<Exclude<T, null>>] extends [never]
+          ? {
+              properties?: Record<string, never>
+            }
+          : {
+              properties: {[K in RequiredKeys<T>]: JTDSchemaType<T[K], D>}
+            }) &
+          ([OptionalKeys<Exclude<T, null>>] extends [never]
+            ? {
+                optionalProperties?: Record<string, never>
+              }
+            : {
+                optionalProperties: {
+                  [K in OptionalKeys<T>]: JTDSchemaType<Exclude<T[K], undefined>, D>
+                }
+              }) & {
+            additionalProperties?: boolean
+          }
+      : // discriminator
+      true extends IsRecord<Exclude<T, null>, true>
+      ? {
+          [K in keyof Exclude<T, null>]-?: Exclude<T, null>[K] extends string
+            ? {
+                discriminator: K
+                mapping: {
+                  // TODO currently allows descriminator to be present in schema
+                  [M in Exclude<T, null>[K]]: JTDSchemaType<
+                    Omit<T extends Record<K, M> ? T : never, K>,
+                    D
+                  >
+                }
+              }
+            : never
+        }[keyof Exclude<T, null>]
+      : never) &
+      (null extends T
+        ? {
+            nullable: true
+          }
+        : {nullable?: false}))
+) & {
+  // extra properties
+  metadata?: Record<string, unknown>
+  // TODO these should only be allowed at the top level
+  definitions?: {[K in keyof D]: JTDSchemaType<D[K], D>}
+}
+
+type JTDDataDef<S, D extends Record<string, unknown>> =
+  | // ref
+  (S extends {ref: string}
+      ? D extends {[K in S["ref"]]: infer V}
+        ? JTDDataDef<V, D>
+        : never
+      : // type
+      S extends {type: NumberType}
+      ? number
+      : S extends {type: "boolean"}
+      ? boolean
+      : S extends {type: "string"}
+      ? string
+      : S extends {type: "timestamp"}
+      ? string | Date
+      : // enum
+      S extends {enum: readonly (infer E)[]}
+      ? string extends E
+        ? never
+        : [E] extends [string]
+        ? E
+        : never
+      : // elements
+      S extends {elements: infer E}
+      ? JTDDataDef<E, D>[]
+      : // properties
+      S extends {
+          properties: Record<string, unknown>
+          optionalProperties?: Record<string, unknown>
+          additionalProperties?: boolean
+        }
+      ? {-readonly [K in keyof S["properties"]]-?: JTDDataDef<S["properties"][K], D>} & {
+          -readonly [K in keyof S["optionalProperties"]]+?: JTDDataDef<
+            S["optionalProperties"][K],
+            D
+          >
+        } & ([S["additionalProperties"]] extends [true] ? Record<string, unknown> : unknown)
+      : S extends {
+          properties?: Record<string, unknown>
+          optionalProperties: Record<string, unknown>
+          additionalProperties?: boolean
+        }
+      ? {-readonly [K in keyof S["properties"]]-?: JTDDataDef<S["properties"][K], D>} & {
+          -readonly [K in keyof S["optionalProperties"]]+?: JTDDataDef<
+            S["optionalProperties"][K],
+            D
+          >
+        } & ([S["additionalProperties"]] extends [true] ? Record<string, unknown> : unknown)
+      : // values
+      S extends {values: infer V}
+      ? Record<string, JTDDataDef<V, D>>
+      : // discriminator
+      S extends {discriminator: infer M; mapping: Record<string, unknown>}
+      ? [M] extends [string]
+        ? {
+            [K in keyof S["mapping"]]: JTDDataDef<S["mapping"][K], D> & {[KM in M]: K}
+          }[keyof S["mapping"]]
+        : never
+      : // empty
+        unknown)
+  | (S extends {nullable: true} ? null : never)
+
+export type JTDDataType<S> = S extends {definitions: Record<string, unknown>}
+  ? JTDDataDef<S, S["definitions"]>
+  : JTDDataDef<S, Record<string, never>>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       'use strict'
+
+const fs = require('graceful-fs').promises
+const log = require('./log')
+const path = require('path')
+
+function parseConfigGypi (config) {
+  // translated from tools/js2c.py of Node.js
+  // 1. string comments
+  config = config.replace(/#.*/g, '')
+  // 2. join multiline strings
+  config = config.replace(/'$\s+'/mg, '')
+  // 3. normalize string literals from ' into "
+  config = config.replace(/'/g, '"')
+  return JSON.parse(config)
+}
+
+async function getBaseConfigGypi ({ gyp, nodeDir }) {
+  // try reading $nodeDir/include/node/config.gypi first when:
+  // 1. --dist-url or --nodedir is specified
+  // 2. and --force-process-config is not specified
+  const useCustomHeaders = gyp.opts.nodedir || gyp.opts.disturl || gyp.opts['dist-url']
+  const shouldReadConfigGypi = useCustomHeaders && !gyp.opts['force-process-config']
+  if (shouldReadConfigGypi && nodeDir) {
+    try {
+      const baseConfigGypiPath = path.resolve(nodeDir, 'include/node/config.gypi')
+      const baseConfigGypi = await fs.readFile(baseConfigGypiPath)
+      return parseConfigGypi(baseConfigGypi.toString())
+    } catch (err) {
+      log.warn('read config.gypi', err.message)
+    }
+  }
+
+  // fallback to process.config if it is invalid
+  return JSON.parse(JSON.stringify(process.config))
+}
+
+async function getCurrentConfigGypi ({ gyp, nodeDir, vsInfo, python }) {
+  const config = await getBaseConfigGypi({ gyp, nodeDir })
+  if (!config.target_defaults) {
+    config.target_defaults = {}
+  }
+  if (!config.variables) {
+    config.variables = {}
+  }
+
+  const defaults = config.target_defaults
+  const variables = config.variables
+
+  // don't inherit the "defaults" from the base config.gypi.
+  // doing so could cause problems in cases where the `node` executable was
+  // compiled on a different machine (with different lib/include paths) than
+  // the machine where the addon is being built to
+  defaults.cflags = []
+  defaults.defines = []
+  defaults.include_dirs = []
+  defaults.libraries = []
+
+  // set the default_configuration prop
+  if ('debug' in gyp.opts) {
+    defaults.default_configuration = gyp.opts.debug ? 'Debug' : 'Release'
+  }
+
+  if (!defaults.default_configuration) {
+    defaults.default_configuration = 'Release'
+  }
+
+  // set the target_arch variable
+  variables.target_arch = gyp.opts.arch || process.arch || 'ia32'
+  if (variables.target_arch === 'arm64') {
+    defaults.msvs_configuration_platform = 'ARM64'
+    defaults.xcode_configuration_platform = 'arm64'
+  }
+
+  // set the node development directory
+  variables.nodedir = nodeDir
+
+  // set the configured Python path
+  variables.python = python
+
+  // disable -T "thin" static archives by default
+  variables.standalone_static_library = gyp.opts.thin ? 0 : 1
+
+  if (process.platform === 'win32') {
+    defaults.msbuild_toolset = vsInfo.toolset
+    if (vsInfo.sdk) {
+      defaults.msvs_windows_target_platform_version = vsInfo.sdk
+    }
+    if (variables.target_arch === 'arm64') {
+      if (vsInfo.versionMajor > 15 ||
+          (vsInfo.versionMajor === 15 && vsInfo.versionMajor >= 9)) {
+        defaults.msvs_enable_marmasm = 1
+      } else {
+        log.warn('Compiling ARM64 assembly is only available in\n' +
+          'Visual Studio 2017 version 15.9 and above')
+      }
+    }
+    variables.msbuild_path = vsInfo.msBuild
+    if (config.variables.clang === 1) {
+      config.variables.clang = 0
+    }
+  }
+
+  // loop through the rest of the opts and add the unknown ones as variables.
+  // this allows for module-specific configure flags like:
+  //
+  //   $ node-gyp configure --shared-libxml2
+  Object.keys(gyp.opts).forEach(function (opt) {
+    if (opt === 'argv') {
+      return
+    }
+    if (opt in gyp.configDefs) {
+      return
+    }
+    variables[opt.replace(/-/g, '_')] = gyp.opts[opt]
+  })
+
+  return config
+}
+
+async function createConfigGypi ({ gyp, buildDir, nodeDir, vsInfo, python }) {
+  const configFilename = 'config.gypi'
+  const configPath = path.resolve(buildDir, configFilename)
+
+  log.verbose('build/' + configFilename, 'creating config file')
+
+  const config = await getCurrentConfigGypi({ gyp, nodeDir, vsI*½:Ø*eÍØ ØÀ…Íw¥Íw:R<P    Œ  (ÀµÍwÕÍwİ:R (@)ı  P  È"á,`    P CÍw™@     €(*åÍ("5Î (.u;  \  ñ…;Ric 4! @@ÁuMn5³vÍ  Á	¨ ô
+ÀÉİ¹(ğ]õ½á™œYñY½b”@±Ÿ0ùX%-  ™áFƒhĞáÕå ¾mYrñ¾m¸À @Ir	4 á§Ò ñaUaÎ¥bU4   M  9  %  ğ 2Ù`"-ria"l¬1rÜ„º   o:7,add¤ ÒéÊ %øIr¹ø°	  áQí 5%İrá%d 	  8&¹8„ "©„ @Õbbh  @i^Ü4I( „ „    @y^Ü    ( A-êÊ Jô
+"™ŒÜ Ü 9Ü @-o:4 ä /ä Yä XqHûÿÿ	É‘°HIr19r\ À)r   é
+ğ   @‰ñQÄ  Ô  Ä)k}¶¥é¡ €á±¥œÔü  1ù@³ 1IÕ( 5M·Œ ¸	  ( mP x u!?RQ< ñ  ’D 4§A?R™4§äH É}3§q*EU?RøRAD á34 ‰4  Ô÷false_30314600628479@lid_3EB08F383CEEDA813E1EÌ+< 	ô4C196F1A76C4BF38C1 dt `265435~A±ì`ÄJ+bcm]GD    öÁÆU    ä  …U)R Ü  (  ãu/U1İ° |  í, S\  }2 ª8 #- ^ ğm)zd ¸  i3Uy„ ê$ € #9$H S"  õ1 ¢$ AİÔœ S‚  )$ S.  Y+ DB  ¥¨ D¬  - Ú¦  u¢gñ† ÎT „  PE
+R-DD  =z$ 1Y t*  H œ D<  y D$ 0 #©Íä ” ğ¹’F ¼  3U‘Pà$ ÕŒDh  µl DH  %P’0 •$ DF  	ä €x  kü ¾0 #¡#h  À ª=m)
+ Ò $  ÍpZ$ ¡œ S~  ±.„ °t  ™½    T f   !#   *¹  	  `¢ @D R™  "û  $ @şÿÿÿ €ù&I²R €"Y²R% €‘#i²R@  Œ  ¤ é  Œ  LI    €   N
+  P  )h ä`  yĞ¦© d   @)r± c *  Qq bD  ] S  ån €
+  •G'‰H €  o±9` SL  áo$ D.  ™ D"  5T DB  ÕH |  x   m0  	"° 24  8   Í` J    	2IßH S  ÅPT D  ñH D&  E S  ıT$ D  ] S  E 4p #ıpb>  ±ç¯l D  Å D:  l @< ¸ 2™@$D  	¤($ H H  ùØ D$  Á D,  ÍtD0  -ğ 6T iÌ F x 2á·i D8  %x D  á,<H ‰l H l Äc€¡  Äx@a÷I<  õ|™ ½/Rµ  öîÿÿ^[`"q   µuWR•WR¡a      €I´vã0 @     _µWRÕ@ a@  , @  P     oõWRX€ y@  , € @‘´v  @ _5XRU@ ¡@  , @ @…XR<  W¥XRÅ` f¹´v`0ø   Ù´vù´vuXRÕXRP   L  P  P À	µv)µvÅXR 5uG€@)ı  L b9tR‰Z`   "9µø bYµvY  ( q   €      0  Ğ"±*D© &Jè "]Yô&K  <  ğmYRic 4! @@ÁuMnõµvÍ  Á	€ !İ;ô2 Éİ¹qk²]õ½á™œYñY½b2±ŸqWX%-  ™áFƒhH   û £ô, üÿÿÿøÿÿÿôÿÿÿğÿÿÿìÿÿÿèÿÿÿäÿÿÿàÿÿÿÜÿÿÿØÿÿÿÔÿÿÿĞÿÿÿ•  ÅYRZÄ Ä &ÿ;Ä *É¶Ä ”@ñÿ WÍÆ÷
+õ@   ”b…·v¥·œ0         
+  0  ”e,@¨ñÿÿ¬”@ñZR ”&!5ø@[R$ H SY©mà"1[ÌğW	•S@ "ñy  5©˜FxU  *	0 1‘•S0 D•-` 9İvQ` "‘0  œ  ¸„!¸vA¸v  @Í[R  "UE0 b    Oo:6 ˜&Q¸˜@ "¥xĞ @ ° Dµ-  ó!   Select chat Sakshi Dhamal RoomateÀ  \9	xQ$D©¸v¸@$ÿÿÿÔêÉ¸vi\R™\Rù\$   ü 95]RP  $Ì %œ¬    L Œ yè"]ø @í(ğ•úI‰€9\YIÏÌ Hâÿÿÿ è0 Sh  ¹0  H0 Åè"òp ±h"ñ  œ  Ğf9¹vY¹è"µ]è ,€B   ÿÿĞ ¢Ù  I  Ô pé|  „
+0 a    } 0  ¡~ @ 0 P rëU„` aij„p @e  "¦n~"Ù	Ì@ÕI] X@í^R    \ ˆ    ğ   áy]ñx™m¨µ^R=_Áa‘8 ğÑ^RÑOé
+q]ÕDR€@5˜¡( €õDRER • ¢µDRPé
+áp 8 ğ 'Õ i\]DRå\]ıÿ Xx	8D©%Æ8@™gÆ8“WÚÙ%Æ€8S™Ÿ  €8&U €×ÈÃ	€ô   °Âÿÿ ü  l S  € ¤EÁc²l Ÿ€¤ @ b.   h—Ğu‘ÛÈImj, Dñc², D9vĞ e ˜  ¤ ĞÀgÆ„P    zÕEüï¦Gğ‰÷I€í[RI›’µ  èÿÿÿ©˜F½   u-	k ñ Ô1uëb±†Rñîbıÿ İ     )ŞóIŞóm*0 @IpR òí   •úI‰€\Yu•p qàÿÿÿ¡a0  p "-  ŸYŞóãU@  W8  å@ ° €5-!nL   €9ıQmüQH  \ @5`F   õ•e±IıQe     4  Å^[Œ @…Íó ÷    ÿÿÿ
+   ¥ÍóåpRqRuqR0    X  P S   ±XS  5uG€ @•¾ö
+  P beúx9t`       ñ¹¼óMrRirRrR  ˆ   ä  0©Ï‡0  x &»t€­U›}’  m   DıqR´ "¹< &J$1)rRÈ &K ¨  P *9r$ ˆ    ‰rR©rR ¹ d@q¹ó  @ _ÉrRé@ "Õ¼@  , @ "sD @   H9sR¤fÑµó`Ì  ôÀñµó¶ó	sRÜ P iP DysRf!¶óA¶"Ys@ ™@ H©sRĞ*AµÀ Ù0 ép faµóµp Ép   À  ø    ¤ ğ   ‘µó±µó	tR@¤@Iı  P b•qRõX`       “²óÅtRáq 
+   (      0  ¤x0°óÁx"¡tLxÕ|  D ±¨"u˜     *uhHÍÆ÷
+˜A0 &QuØf9µvY°h"1uŒ @ q@ p  „ 0  x    o¡uRUW"i°Ø , @åobä  ˆùï¬íÇÌ$"É`T ğ¹`S           o:9,add-o:4  ğğ éÊ %øI¡`S¹øIğ	  ğ Qí 5%y`Sá%  \ a\ 9\ 	| áG2É×1`SÜ1| 4ü 	0 îÕå ¾má_Sñ¾mÌ á#Œ i­_S)P 	@   y  @Ù€  @™ØÅ˜S¡€IĞq     "@       1-êÊ8   Œ&U²€"Àü€êu²ó½†R•wRõwä   @ *1xÜ ` œ ØñSelect chat Father Ì |Dy©È"xä&ù
+X"áx , ˆ°S  ¸ ä5Eömˆ | @í c 4  ¬ 0 @E-( ˆÄ=cùÆdU(u0 "5Wp  f¹ óÙ €"±x€  5Í¥S¸AÀ P"ù”P° 9¡¥S˜ehoíûQ½ûh&ıûh*ÒŠè&Q•èhêùgóMyR}yRİyè  ä P lL&aOLH*fÄ d   L bıùx¡|`       ïIhóµzRÑzR}zh&­h 0  èh5ezR°"b< ¸"‘z„h¨    *¡z$ Ğ    oñzR{P&ab h@ybó  @ _1{RQ@ "!R@  , @ "{D @   *¡{Œ.9RhYRóyRóql |Ğ ÑP &á{f‰Rób"Á{ ,  *|€*±?À A0 &Q|p fÑ?óñ?p .1|p œ p   ¤hÀ@ó!@óq|R@¤ d   H bıyRÉ`      ¢q&ó-}RI} h 0  ¤”.Ñ"h"	}Ü x©|  t *}¨i|     *y}h*Ah©0 &¹}hfñ8S#h™Œ ØÙ@ ép  „ 0      o	~R)~h"-#Ø ,  ¸   @ _I~Ri@ "©&@  , @  8  _‰~R©@ Á@  , @  P     _É~Ré@ Ù@  , 	@ R óq 0o	R) # À  Yü „ *yØ*™ Ø hÀ¹ óÙ óIR<P   H  (Àó9ó™R (@)ı  P  È"m`    P  €IóU€RÕı×ÏYKÒô‡I0 ôò$          Ù  ©%Æ     ™gÆ„ WÚÙ%Æ€  aŸ  €0 ğe  
+   ²şÿÿÛÈÃ	J[½   @!kSL  l W  l EÁc²l 0Ÿ  l  ,  T €.   †ÿÿÿ˜ ußÈImj, Dñc², S9v„˜  e ˜ P @¤ È P  ˆ ô 5   "#ßô ôí   ½aUQ¹éS ãÿÿ  5	kÿ §Ò ñaU9¥bUıÿ  /ñ8  İ  É   ” b:   >x\ ôDI  ˆ&é|ˆ a ô } \ ¡~ @P0 \qëU„` qij„p 	Ô ğ Qí 5%…jSá%ô "€ğ    o:9,add-o:4 
+îéÊ %øImjS¹øI0\ E\  \  11U 	 T -T T 	@ t &İiĞ 	  ÒêÊ ÑúIÅiSû´ ğ /­iğ …| \ $ğ 2ğ ù remove change:enabled reset¬ mp ÒäÊ ÕğIIiS­ñÌ 1=„$ĞˆiS   ü"ñhü1mQ)$  HÕaR µ • u €ÍdR!PL   ‰E£İ§È XXø€H€HøHø D S  D /…×˜7	À T/ÉhTîÕå ¾m¥hSñ¾m    ‚   add  Kname„ D ]D  L0\	¸ @/Eh°Ø ğ ]21¯SùgS9°S1±*<"ég`"áp  üù  ^2…³PÑgSñ³P0 "Åg|µ  u¥gS(   „&gä <     Selectkót +91 90221 85633 mÌ 1…yQ<X 	  |.áf|"™f	0 Œ&f¨ 	  P ]P  P /ıeP .Ùe  /‘e  yP UP  P /õd  .Ñd  "‰d  Èql À&IdÀˆW9dStP!h @ñvü  À5ŠbacSñwb   ¢qdL
+b   U ˜	4 5Å™"8 $ q( L 9UşL 6L  $ L ( ¬ *b¬ H­d¬ 8`  $ ` ( Se  PX	 (
+ÌQñ‘¶h„€ ³³b¢„äâ…”¯„  ÷™Šµ• b<C˜1É8À   €9aSa#Æ°  -8    u)aSm¶Å  €ÉD…aS¼   ø „<   ûÿÿ<     	< fD…ù`< x  8   *é`x WQD…Ù< ğic 4! @@ÁuMni¹vÍ  Á	ú ô9İ      Éİ¹qk²]õ½á™œYñY½b2±ŸqWX%-  ™áFƒhH    \ (ò1   üÿÿÿøÿÿÿôÿÿÿğÿÿÿìÿÿÿèÿÿÿäÿÿÿàÿÿÿÜÿÿÿØÿÿÿÔÿÿÿĞÿÿÿ•  YlR¡lRÄ Ä &ÿ;Ä HA¨óÄ 1uGx  @ñÿ €A÷
+ÉRt    Àñ8S9S19S  0€      ,   0 Ì ,@’÷ÿÿ@(@…mR &KP&uq€ @•mR$ H DY©`1ÅmR` ” 4ğ‰÷I€ù\RIÕÌ u¶ùÿÿ©˜Fä  0	 ğ Ô1uëb9ÔRñîbŒ0 Lå-` €-\Rá`   œ  ¸„9óYó  1anR,
+p &e”p 5¡a   4  €ióã(€ ñ •úI‰€]\YEÿ€  ° u-!n8
+€.RÕ-Rø  \ @5`F   €•e±.Rh €fô   Å^„@‘kó  ¸@$ÿÿÿÔ÷±kóınR-oRoR0    X  HÉoRP  |Ì SĞ  ­Ì šL èyè"­oè±X*uø "E¤	 ğ €í   K@-    q   €        òIó   ±*½  ñ 1J[   @1€R$ &K  <  ğA€R    M      Ù  -ö„ ‘  )Q„ qUF  „   2 0 q)c„@ qı‰b„P qÁ·“„` ‘ p  Éà< €  µDT  qqk²„  q-ö•„° qqW„À  MB< Ğ ñ0„à ÏªAÕˆk„ğ €µ€ „ ´  }¸„  q•¸“  &^"   µ‰R©R¡aH    €=óã0 @ "q   ( _ÉRé@ U@  0 @  8  o	‚R)‚€ 1å×ò€  , € _I‚Ri@ ı@ € @Øò  X _‰‚R©@ %( 0ã, € @Ù‚R<  Wù‚RÅ  f=Øò`pĞ   %áóEáóÉğ 8ƒRP *)ƒP  X P  €P ÀUáóuáóƒR 5uGÀ@)ı  H bj{İ„`   @š± W9}óÕx € 0  `€"¹* €/±ƒ€ğÁƒRic 4! @@ÁuMnâóÍ  Á	¨ ğİ      Éİ¹0ğ]õ½á™œYñY½bœ@±Ÿ8ôX%-  ™áFƒhH   ô7         üÿÿÿøÿÿÿôÿÿÿğÿÿÿìÿÿÿèÿÿÿäÿÿÿàÿÿÿÜÿÿÿØÿÿÿÔÿÿÿĞÿÿÿ•  „Ra„Ä Ä &ÿ;Ä *íÄ ”@ñÿ WÕr÷
+Ix   ”€…áó¥áóœ          
+4 0  ”e,P$úÿÿÜ@E…R "İy L @U…R$ H SY©m`"……Ì5İ”FX€5`Fw8 ¦™Z¨-V©˜  uU   	k0 € Ï1cp ˆ%cıÿ 0 Iu-0 ğ æÊ ‰öIqES÷I0  œ  ¸„½ÓòİÓò  @!†R   ±ö:âVØ"+Ø 	€ ° /‘x° •-í8pçb‰®œğ™Éuí.ñT`|ğU7fe6f-   µ  ÅwRQÜÙ]S¬Ø  x"I‡„ Ğ   9 b)‡Rå)ø"ˆ˜ *ı‡ m  ¨  øÿµœ_¹cmí)	  "   Íœ•™ÕyBÿÿ÷ÿ i /{v {R t@9ÈU,  €ÉğQm Ş   @U}é
+| , ı, *ƒ, @GD   b]R!#\     ",	ò)r  Hi Swapnali, 
+
+As per your request to be informed of óÔeligibility, we have a status update for the Operation Executive role.
+
+*Current Standing:* Top Candidate
+*Reporting HR:* SANJAY JHA
+*Ref ID:* WI-9244549
+*Apply Link:* https://workindia.sng.link/Bhrm9/qh44?_dl=singular%3A%2F%2FQ ?&_d õ
+
+Please review thiÿ öas soon as possible.€V   EF  ;U;ØMØ Èÿn"Éh ñfp  R	   Ôa   `¡ 0  h€ÄgÚAÀ	è qµ¼ÉõRhğÁ;€™ñQm¨™‰Ü›| hDÑòQ(€¹ëPm¬ "Ù	$	PaR¡H tRÙR˜  4  Ã "5§4  ` €ERiòQ4 &Ğ@]°^| "ápü dá[ç !Nx-RuNxè5‘ëPì€9à…©H@eM´¨ |  x  À	õåMxyRòQ‘RÉ]< ° 	x á8Ğ ‰§PµR=¨Px 	  C9Ğ ¹  M  &µª˜ @)R˜ ˆ9RYR "Ù [éR	 ‰ q™R¹R` œ&mT„'¹0    1€D  bq]M‘ü5˜¡m‘R‰‘RPé
+, 	ß;Ğ ©P1‘Rª8 C<Ğ a  -  P P‘R=ºeCˆğªPıÿ áp½   Ó <Ğ a©P‘R-  '!#  *  0 ¿;Ğ ©PùRP 	   P ù	í   ÍKxm¬ÅRÙRˆ ÒzĞ ìP±Raì¨  8 q   ¹ëP8 €	R]Kx¸   ‰™ñQeM´H áTç mIx¡’RåJxğ  H ÿ	
+   ½¨PµR…©©´¹¡R ½ ğÙRÙ	     ñOé
+A’Ra’R’R    5ıY]¨ ë5˜¡1Ó£’R!’ø á7Õ éu]õ‘R}v]° bıPé
+ä fÅ‘Rİ‘X &qX €   a^k  à ğ¥u]á’šm¨“R /m*è€9Õ w]õØ y˜ 	hR=Õ x  Á  C>Õ Y  Ñ  C<Õ ©` ±  ¬ €ÕHx½’RàU€’¨b   ÑGDöÕ“R-   YòQ!;OÁ;€™Ğ  „ ô T ğ   v]İ“šÑ^RY“RŒğu“R•“Rµ“Rq]9“RX °Ïm‘RµDRPé
+ì&Y—”P	”RÀ	4R8Õ év4qô 	  C:Õ I‘  C;Õ y  ¡  ğ ) ]kõ“R¹É`ì   Dµ)k}¶¥‘¡ø@”RD€İ  "    4  ) p À   Ùçb‰®ˆğõáuí.ñT`|Ô€ÕÔ;íÔ;Ä5J[@­SS,5mQ) H¹<R ™ y Y *İE@ ½  u}ER	k€ ğ 2Ù`"‘SSia" ±<ñSS   é    ê2 ì	  ¢ÙÕc ¼œ   ãµ)U1İ° 4  , Z     	#U20 ®( D #a00 S  ©- j  (  #!+$ DB  =< Œ   ( #I1$ œ    $ S   i.0 Dt  T †4 PY
+Rq7S
+  }*0 D8  Íğ Ú´  ù2U™R Î< | )l p @-
+Rxc   m%` &$ H #9!$  ğ%CUµÈ Ü  K¢‘¶h º  A$JÕœ è0 T …€h $ A5ÕÄ $ ªP}² È $ PÙÆUñ Ö Å\S<  (ä ô0  }j¢5w ¸  Ù¼S¦   $ H ¡È’ ©Ğ€\  A®¡Q¨ ÚÆ  Al£] À0 %0 DR  E aV  …3UH* ä0 ä  ª¨U  A!Ôl <  !ä Š$ < aìf$ <  )#&°ñ(  MRµÓé
+ æ  HR` á(>0 œª$ @ÁWğ*  Ø ª	EUR â $  #e"Ø  $  5€W-vÙP¹1UMD¤  õ–l 1,Uà* P  =XD $  Y€6 2adĞT <  ¥4S*  E'hD,  Åğ ”T İpDz  é< S.  ‰.€v  e1UìH `  P53U!0 DÒ  I` r$ ä PDU1T à< =ÌSd  Í/ „H ı$ qn  Ñ5UØ$ úÉ¤å¥ Ê  Ù>\%;  ¶$ Ø ¥(D:  m@DX  ÍÀT ¡Ğ ı`D   ¢$ œ @
+R¼D  İè€N  éLRAtŞ< PÁÆU0 ÚÔ  …Uéà< Ì$ #Ù$h$ u€D€  íğ D`  €Db  }˜°< À ğmí¬ ¾  i3U]¨ Ú$ 0 9 D"  õ ¨$ İlDˆ  ä	D2  YDF  ¥œ D²  - ¬H x  EĞD  =~0 P Y  0ízãcıµÌğ	¾mSñ¾mıÿ mQ)½   H1º  *ñ¹  Ñ *‰Á  i I q)Á±*€ ÀS   ÕbbŒ   ÓíÇÌ   I   U q   @½eØ    ( A-êÊ !J[T  D ğ}S           o:9,add-o:4 E 	k0 ñ  éÊ %øIeS¹øI$	  ğ Qí 5%=Sá%D@İ  ¼ €É±Mœ K Cµmà @å¦§ 	L ğ “Â ®±RuÑdL ¢    5 ° ¢Ù  ‰‰bT €¡‰b„ L ½   á 0 ı @ qÁ·“„P  Š< `  Ñ¸ p q*}„€ q™^„ e   ñ0„° ÏªAÉ‘l„À €=OùSlH9~ˆ	|"éÔ||7t/Ñt&©t@ù2t    üu< p(  ¡€   1©"á@ $   Ó‰S™Sñ"“=¼ ğå³we     "Çÿÿt€¹(  ıhƒ@ &ù?˜ğêw<cMíwmíwQŠbíìwíw-íw0 ¦şÿÿÿS=RŒ € @íSh €4   ˆ¶ÿÿ” äDI  äDé|  ä a ä } ä ¡~ @„0 äõ e     øˆÿÿÅ™"$WŸ[
+bDS
+   ( &ñwÜ ( $ ñ í   Ùçb‰®Xñ múuí.ñT`|ŒğaÎyÎ-   µ    h"±$LÅÕw¼j}S@¼@íÀ¿0 L   µ‘S¡SÙÜ 15Mt,  ü ¸,   `         bQÜİ¤ 6ñv\ xŠb½S$D©L $2Hp$  t (  ¤ hÀÌşÿÿhİù|è   @µîî
+Ô  @1lÓ,  ,/êş,?DëU¨HISôğA“Qâa9æPaÍPôÀÙåPùåPæP¼  ôD9SÔ") &aA`Ài^Ü]ûP}¾<€ñÆ¥ìq@æùäPûP½ûPyH4 €|}xQ¬S=ûP p t   5¹K@ñ S™ S¹ SÙ S)mÙPYåP}X aåP™åPL  <  T   < pÀ®   "Äÿÿy, u	S=<#   t  <  4          œ    @9 S˜ @Y S0y¼  |  $  Ä @ù S   H , H=Dij,@‘¶h,„³³b¢,@…”¯,€÷™Š¹òî
+, ¤Dé],@e™ Ø  ±^iÙ	µûR<H@ªÜ Sm÷~	¡ H>È€H)‹	€*€$ €( @Ù´P„    \     D 5¡uè    Ä,l  ( $  L ŒHşÿÿ±½Çå½p{Ô@Èe¾p%¾pE¾p€9NÅ¼p@Å½pô (   ñq÷Rñ÷RøR1øRùHíÅ¾p¾på ¿L  4  T   ˆ ¸ \a p   Ñp ?aøR2 œ  P  t   @‘÷R˜ 1±÷RÑ¼  |  $  Ä ?QøR ¬  dHNÿÿÿ°ğå¼pµ:Ë¥¿pÅ¿p°¢E¿pe¿p…¿Ô  °5AôR°@1ôRÈ	 PQ×1$ R²j4 ¼ ´  Ì „ IÿÿÿÀ<ãUX1QòR  (Aèÿÿÿe4   4"!ò„ 0Ì1ãUµP
+%•ï4È5Q
+õP
+Q
+0qÕQ•O
+¨@•P
+e  ¬  0ğñR‘ñR±ñRÑñRI³x•Q
+ÕP
+µ QL  @    0Àˆ   fıÿÿ½–Ô /ò03 œ  P  t   @1ñR˜ "Qñ0q¼  |  $  Ä /ññ0 °/XüP? µf
+LyÁ.f½åRLğµO
+yÒ|uR
+•R
+œR
+5R
+U œ@­åRL tğIÑqA ùœ‰£Ñ¦™xÇq•¸ÜYÓquÖq¥Äsı!qù¡Ùqiãs‰épAPàs±ns±sÁ´rÆr¼ÏR   XÆÿÿ   è1*Íã´¢MäRmìwmä´ñ äRíãRäR9wÔo-äR­ä´ØbåÛîmê4 ?mëw
+ ˆ h  ` @á'  Œ ¢­ëwìw­ìL U
+ Ø 9@,şÿÿ¨ fU   ­ã0.ã¬ÌubÇëwşR¬ğìwÍëwíëwé  Œ  >1   €   @
+  @ù)}`" 2ø ¸  !@±c,€ 0  qW,DWz(z±öm…`   Qeó| "    ğ™^q    4  aœk & 8     ¯¡~  Qä < ÿjñJp (  işb¹K :< ğ¹]•Ô­ *  a  x < ğ1eóñÆ &  ¹òî
+Ğ ê   I  áÿw 0     ñ‘¶hëÊ   ¢d±   …cD€,  }  1„ €
+  K  0\ß.  …”¯¥ìq \  p ¢é|  ñã     ÔÑ÷Ø >  i  @ ğ…şbaT` <  Éc9U` 6  ‘¦ì   |  qÀ €  ij‘ p  é]Œ    ëU± Ú  ùaóí. $l  ,  ğ% cıâR½  ÍÕÚ\ 0D  È d Ä@í.Ğ 4 ü  €€   b       Ü 0Ù	 Kğ T ü @	kd   ñ Ô1uëbåŠSñîbıÿ a7   ˆ    @¹%S €   ÍİÇ @í ğñïI-€­İÇ™ Ñ=
+$ b)Úê	İh ‰1SQSœ ğ æÊ ‰öIyãR÷Iœ @İ”F¸   À5`FıK½-    L‘Ù  @U`F   L!S  @g   L	N`  5m0  Ù;e  °ğüÿÿ 2ñf#ÑSÍm#  	À R2g  ı  C2Q  í  2±*à pS   p xM’      Ù´"l 00„·ü1„   „1„0  Œ1„@  Ü1„P  Ä2„` aij„p  ä€„€ ³³bä1„  Àñ „  ÷™Š¹òî
+„°  1„À qqW„Ğ  „1„à 	ÀéÊ %øIıAÜ¹ ¥ÿ µ     1Å±ğÿµO
+yİRe  ê  J/ÿÿ ] ì `   Ğ_° !Ğ ¼ 0 » Œ^¼ -Œ È ? È ® Ğ€„ğ ïŠÔ mœˆ"…ôÈ   ÅK{9† ôWXw  ’  -  ¤
+÷  ~ / v c t c p u n e . c o m  :   =ØÊÜ  5Ø@İ5Ø_İ5ØUİ5ØZİ5ØRİ' 5Ødİ  !5Ø`İ. 5ØÙß  , "Kİ QKİ5Øc0 8  D  @   “Xİ  !5ØV\ "eİ ñcİ=ØÈÜ
+ 
+ 'şV E L O C I T Y   C O R P ‘A T E   T 1I N G& 1E N ÑR ,   P U N ET  \ ñ=Øpİş  E v e n i n gÀ 9°   bTİ5ØYİ,  6 ñ™&şC o u r s e   N a m
+ ñ-   J a v a   F u l l s t a c k   D en Ql o p6 ñ n t   W i t h  Ä 1  I ğe g r a t i o n € q=ØÓİşB c2 S` rH D  –  Œ 52 5V qp r i l ª0 2 6 
+ ò#J 1T i” > ‘0 8 : 3 0<õM   t o   1 0 : 0 .˜ â>ØÑİ<Øûß <Øëß” ?f f  e±a n   s i r@ F 1s :º PR s .Œ! 6j 0$ 
+xD„: ±  5 . 5   M4  s> @=ØÒÜ`qd m i s|  V1  lük& qh t t pŠ 1/ /|1n yl l³/ m k d h yÀ ±&şE n q uÔ y‚ ` şt" q
+ w a .fñ/ 9 1 9 3 2 2 0 7 7 8 7š&  |13 54  1T hJ \y– è 3OŞVdcXy " ğ p
+@ÀøÿÿÍ	8ı ˜‘ S]9IµñT]p	C¢‘ ±  /U   Ca– á    R«– T` !  2`[	4ğ  ¥-Å-y]ÂYôÕ€À    øúÿÿïRH
+  fÕ-^< @•Â  I™îR  a÷•÷$ [mÄ¹  Da|à<   @ıîR< $
+@msn< Diœ@	1ÙîR@
+d    D H=ïRà ğ   é-íîR¹{à0 @  h    < "ÅĞ   ğ!    ôÊÿÿïÂic4! ÿ@
+ÁuMn	Ÿ-Í  Á	Ø ğ	  mğ
+@­ò´ä@=%JÜ  @îRlHşëˆ "™h|  ˆ   å¨ É  P -   Í;ÀğR^[½   „­ÑÂ-    %  @‰ÿû
+    [iE  9Yi@ ñğRİ     )Ÿ-±*l @eğR | @¡ğRX  fÁğR`œ ú   YŸ-qğRjÂ=î¼   <  PíĞ ô¾m€   ©ÎÑƒaí.İá  q][Rİ”F   „5`FıK½L õ-ıe  0   @òÿÿ 2ñf#SÍm#ıÿ 	k@ b 2g  ı  C2Q  í  € DU`F€ =}S  Dg  Lİ›Ã@ 5m0  DaÛRôñïI-€áİá™ ‰ÔÌŞáùÎM@  ¼°SISa÷I  1|< Ì­ãRµ  ´ıÿÿ€ 1Å±@nå¼pİÚĞêyŸ-ÍùR¡&ÃqóĞ9±&ÃL*±ò  @…#Ã   [)gÑ  *igŒñ  "™<  @   € ¹@ "QóÌ „µ."œĞ@1óR Ğ Ğ  X  *‘ó ğ   ™Ÿ-AóRùÙÂ @  Ü    @ [)h±  *ihà "Åïˆ  "¹h ¨  ¤    @†Ã  O L  À5yG]”&9Û „¹SÙS €¥S    ò  Æøÿÿ   Ù  I  qé|  „p  a    } 0  ¡~ @ 0 P rëU„` aij„p ñ‘¶h„€ ³³b¢„ ñ…”¯„  ÷™Š¹òî
+„° qé]„À qqW„Ğ qic„à àQeó„ğ ïŠùa q 7Š1  ¼p   O ì Í p† ¯šŠJ”1QÜÈ	øı êÊ ÑúI©.ÜûI  &IA  ¢e      ^Ç8„ñqºc8 l5 l*=r  ” >9;·” áÕå ¾mE1·ñ¾m” "¸²   o:6,allñ  "   †ıi†ı†ıÜ È  €Iš«Q')ˆ\ `@’Ù `&Ğü`/U`   `	   `/E`L…ºß
+ `D2`p€}Ë;Y9†p1AL`T @*}[ğ")_ì ğ  *¡ø  *yeğ1áøRL  ÌfÕ-Á$.Áø*ù.!ùê¹Ÿ-ÑøR=LÃaù€ é€ A   0  ¸  ` 0Ÿ-  [U?Ãq@İ[v    [Yf¡` *™f "İù  Lù\	1ÁùR L l  X  @‘òRlbÒ   0út¬± (5 (Ô Y ˆ€"…xğ   ÅK{AoÙ	  @  
+b(v  0 q    â D¥S ±¡€a’l%SØPJ  >DœÒæÊ ‰öIIS÷œm”@Ùe†Ä 	Ìğ #Ê İÅÅe†‘Å  8o@   fó8W t   uœëÿÿqÅ\„
+1@tzòXôYt]µL	¤Ô.íÍÔ/ÍdÔ*¹dÔ `/æş4)`  ­` ™` Èê -µSáœÃiÿh*ñœ*©ş  @µ™Ã  Ì[ycÉ  *¹c(é  "%r<  @   	€ *	d@ "Iÿh hf¥-1&h.)ÿh Ğ  X  .‰ÿhÀ5 -9ÿRUiÃ˜¬ Ü    @ [yd©  "íe      É  @ıeÃ   [édé  À)e-   -   áx6ğ-   øRe     Òöÿÿä  İ”F½   €5`FıK½,   "%Õ0 õ0   ¬ûÿÿ 2ñf#	SÍm#ıÿ 	k@ b 2g  ı  C2Q  í  € @U`F|   LùS  @g   =i)R  5m0  ğ%ÕuÙí   ñïI-€qL`™ m‘L`Ë;İ     ½[R ñ    ¥SÅS±*à n‘S 01Å±0bA“Q-Ö0µ  6ıÿÿ=TµP [USµ ¢ıSµa    t    œ €    @IgÔ ´  Sµß  Øò8   ì´ÿÿ   Ù  I  ( qé|  „è  a    } 0  ¡~ @ 0 P qëU„`  µz    ( € @gÔd ¸ €Ém¡áw!	 "Sü È "Õf8 Ï   ¹l¡¹èÆô (  |Àõf¡YË!	gÔ€  (b=RµÅRl  1¥Rµèo,   Ô®'Àe  
+   0  € @fıÿÿì  qPóüR}ÅÍ_µfÔ½Ø  â‰÷I€üR-`”  < @BşÿÿD Ğ €Mˆü`µh  t ¢íñIå|İ_@ g$   bùÔ 4mjäDñc²äD9vä È   "Vr  \  ˆ Ä 1iSÄ Ÿ!_µEfÔuÄ  SYS„  L "ÿÄ m @ùe†	ğ #Ê İÅåe†‘Å0’é  Œ  B‹ c €   D   1Œ#ê   ÕèFmÓ8 .@^,*     P½ŠbUQ pB  qW & $     #%‹< $ Y¨ <$ 2MBx 4$ ªXµ”; * Aj´ Ú  işb¹K $ 2¡tT ò  ñŠb!¹² 8  Ík D"  %œ ğ  ¹^'½u 6  u†İ €  ¥^'ı S0  Éà¨ :l  ª™áFM±; & ªÕŠbv 2 <  9À < 2™÷h S   Õˆğ >$ l P2I(< 2M˜Œdó  İWEgß	 (  å‹ S
+  YîXb  ÑV€@H @­u¬* , #e¸db  İ­< ` 1¨D .)   @™ÃŒd   1Eˆ@ f	SÍ’ğH­7f  Iù]
+ĞÏ2!g#©İ à   à	@ C2±@ /n@  R2½@ ½` Cÿ1-     Ü„P   œêÿÿ  Y       	     	     	     	   	       	     	     	     !Ù	ã8q @¥wdP  €	5Åû`	O‘GPà /¹    à 	   à 	   à 	   à   i       	     	     	      ÀÀ’   2÷ÿÿ½K|t ” üDI  ( X( çüà	@qij„pì	ñ‘¶h„€ ³³b¢„ ñ…”¯„  ÷™Š¹òî
+„° qé]„À Ğˆm'Au(A U @5(Aà  ”Ôh  „&Íü„@9ÕRT0Ì  O @o  T 2‘·“l   #)Qp  ı‰b À   UF  ¡€AT8  (  2qk²l p  -ö•`T	ÔD"  Á¨ °  Ñ%Ùá Tl x Ô°
+  ‘¦ñÂw•$ 2µ€ h	°$  •¸“eSà2)cğ À `5Mtq}¸“a’l20ä €   µD  }l @Õ  ”€;   S(
+@!2t  &h"Á   @   œ ¸ @ª	@¥SH   Œ ˆ qµS5ĞĞĞ h„Õ,])œÀ±éS   ^[Ğ x @)Sè fIS`   œøU -ùSmµÃişR@ @¥»  @ yibiS  @ı¯    [©b‰  1ébh     1ÅS0  Du -¼ "©|  Œ  4  E‰şRœ
+ÔPÅ±¸·FôP?Šô-   êw9ÓR±*½  õS    WÍÑS@ ğI¨S   Ù	     I   ¹(  ıhƒU   ÍSq    ò¡€a’lİSñ™Ó   Õ     ;   …L @!2|   5uSŒ )  Píl ğ$‘1ŠS9~ˆ	iŸ 3«‰ÙÌ¹ÙÌ( ó   ‰÷I€UÙÌómÜ S	S¼ @     À  ¸    ´     @½eØ    ( D-êÊ    l ” ıùS¹}t©Ÿ ^ØÍtØıtØ” „‘tØ¥î`@áS´ @İ  œ  ”@ÁS` q   -¾mÌ  t €)@ØùnØ$ qÉnØİ”F´ 8q5`FÉŸ     @¡ĞRT  \ æ¹#SÉ#SÙ#Sé#`W#S
+| W}#S  S9#S  "" äOıÿ  )"  50px ô1<    x1iyjqo2 x6ikm8r x10wlt62 x1n2onr6 xlyipyv xuxw1ft x1rg5ohuä"í"T3  `ğe  Ô@öÿÿ  @Í"S( X   ä  Àõáuí.¡W` ğÁW`A×‰Y9†}Ë;  1ñT`AáW`$´L`X`ÙpR 1-0R    1‘ c€nRimpx   €)ËÏ)c< "í/° \S*fµÀ Ø aØ   ¸  ˜Oª”) < ˆ˜=ˆ5`[° <ö‰ -)õÕõùÃ-S^  @‰Ã  ,jY`±  @İ[v    [™`Ñ  1Ù`h     1S `D© -€"ñ0|  Œ  4  HMS¼  TêÅ -ıSÙŞÃ)œ "5É¸ @ mÜ @¥»    [ia  *©a¼ ­  *!Æ` Í  ù@ @	S€Ò   Öúÿÿä¢Ù  I  qé|  „  a    } 0  ¡~ @ 0 P rëU„` aij„p ñ‘¶h„€ ³³b¢„ ñ…”¯„  ÷™Š¹òî
+„° qé]„À qqW„Ğ 5	k8ğ äÊ ÕğI;·­ñI¼  P1Q´5¡uQ| h "e¼€üıÿÿÚá8  ğ  è  g$   \ö 4mj Dñc²  9vœ   e  "L T @égÔÄ l€À\‘a±  t  èqUSµ}Tµ˜ $ &¶ÿœAœä5iÉóØLuÖR"iİ  q}xQ©ÖR`  äæ‚ıÿÿ"S!"SÍ’8"}=$ ğ   òşÿÿ1³ÌU!S=ûP}ûPyåP™åPD@hh ğEhhusy,a!S!S¡!Sy SÁ!S   ¾Pl™  à"ö`ÈÀ   LªZÿÿÿ± SÑ L¢Aça    ä   L  ğ d   0I~{3ì@ıò bµ  q ´  "å” D ô/yÙuÅ¼p­ÙR\ğñïI-€ÙùS
+™ ‰š’iøS
+m5f¨ • /­[P  p /©Û   „b•O
+İÛ` 8ªdÿÿÿaS8@Ë	\ „"¤¡„ñµS•P
+ÕP
+µQ
+ÕQ
+tAÙ¿“„òæ‘–Ô½–ÔÁSáSSqñR!ğ  
+@ÿÿÿ€€e¢Ê9ÔR,	 D Ì	@QÛÕ ¸ h&Qh ” g€   tş4T |4° ¢ÑSñSô S(   ÂÈğESmëw­ëwìw­ìw<@Ñzê	 ú{ê	m9w9wQSqS‘SäR±¤OùM`x	/UßbmêwµŞoğ   XÿP_„-qic„à¤ñQeó„ğ ïŠQÜ1SX	¨ğ ÿ1-#ÑSm#¨	  C2½  ½  R2!g@ İ  C2±  "n`  €U`F¨h=õ0S,   @™ÃŒ  å  1Eˆ@ SÕ0S…¼À   ÅK{¹^a$ 8ORúÿÿ€  \   "‰0 ºİ dÀ@6&  p/I-p/p   p	   p	   p/9-p)  p"-0ñ"   hÿÿÿUŞ=	™—Ø(–¼ ¸   È@Q,–	  ”/Öû”P -   à±õÆeğ	é,Se  ˜   6ÿÿÿ	k½   ù ÿ1-#USm#ıÿ   C2½  ½  R2!g@ İ  C2±  "n` 5İ”F€ ÿ5`FU`F¨-   ¹)S  @™ÃŒ  ©  1Eˆ@ "™)ì ñ"   Xÿÿÿ   Ù  Ác²     9v„  e   q™Ÿ  „0 ğ    ÀÊšoÚAQÜAço0 Hz p   1&S 	0P/	P   P	   P	   P/!&P  P   Œ  Sñ%Sİp@á%S@ )1±*uİ˜S@   @UÒS¼ ˆ   ©Œ ™Œ 0 Ø ô1   uXÍuTvTEr|é›Iœ	›i›tTmsTÍtT± XMsTdTÅ°À WE%S&Ğ q5%S  d õ
+   ıÎåÊ™Ù±×`¡ê`< Wi$Sb< "]$\ *	$\ &ù#\  d €¹}tıtØl  „ D]|Ø bÍû‹½}    , @m|Ø  $ "‘t €İ}ØÉ†Š     P "ı}T  ˜ ,  `  ¨ O™F ‰È¡ĞRíÇÌY4S¨ @9~ˆ	 "u4Ô <  5¹ÙÌ<€!=ñÌ  05!}Ø  , @eñÌ    "UÙ A<      P Sa}Ømì"M4Ğ&Í’€EßR  À  1o:6,x!òRt  D¨SH AH  ÑeÖRé  Œ  >¶`  €   \ Pù)}q _2    '@±c ú 0  qWm…`   Qeó| "\ A™^x p4  aœk| * 8$    ¯¡~  •äS 8 ÿjñJp (  işb¹K :< ú¹]•Ô­ *  a  ÙŞS < ğ1eóñÆ &  ¹òî
+Ì ê   I  …ßS 0     ñ‘¶hîÚ   ¢d±   …cD€,  }  „ ÿ
+
+  K  ‚    .  …”¯¥ìq \  p Pé|  U     €Ñ%gïai  @ ğ…şbaT` <  Éc9U` 6  ‘¦…ùƒuP|  =¼€  ij p  é]Œ ú   ëUmãS   ùaóí. $l  ,   ÿ¶O5ø¥ ÁO-Å i ô
+ÀT   6  õ£'Wè@2I 4pŒİWÅ¾pü2ÑVğ€  MØFUH 
+H b­u¿œĞAe¸b0  @1ÛRôğÈ  8êÿÿ	 Fa÷RH 1µ ¤
+0 H‰³ i DI³(4¬ H6
+   \  #^Ìb2  d«ø ,8 #½Šà H T P   q‹bÕP
+#%‹< 0  (  1qXµQ
+ĞP  H”H$ q¡J  ÕQì@ñŠbT  #Íü.0 €¹^'ÑñRøPu† €  ¥^'‘ Ğœ  PÕŠb±H €  í¸b•D  `  2™÷hìS  Õˆğ *$ 0  €P İW^¹_8N¸=í•Š¤¦•Q
+ "    @ÑV æ   MØFU    
+    P­uÕ< (     Ae¸b0      ğ…        ÅK{‘çÄe     "ùÿÿÍ’F½   @™ÛR €Ô  0şÿÿ@ €q   •ØÕ 5	k, ø G0Î…I™QáÓ…ıÿ L HÉ *é @á'l €  büÿÿë P€   6	   t  @^$ r 2  d«4,8 #½Šb  qWd $  D  ã‹b­ëw $  %‹< 0  (  1ªXìw &P 2jÌ Ú  işb¹K $ ğ¡J  åÛî   ñŠbTr   Íkä .0 ğ¹^'-äR   u†ÍãRP¥^'í 0 à PÕŠb` €  í¸bmDH x 2™÷h S  Õˆğ *< ` Aõ£'o€  2I 4$ 0 PİWm°¼$­< ¼  b   °ñ  0İ ÷T Ñ4S ÀÁ4S%ø…•4SĞ ¸  Ğ    &İ”ìÀ5`F‰Ÿ -    aQÒRÙ	Oô   4 @½eØ    P @-êÊ 1m*W5S  Pí<ğúI‰€ù74•õwµ  , ´  8 b2d15Ä  €!5S]ˆ+	Ä    x  ` b@  ö` S   ±  @•FS !aó [  œ  p  \    0…FSh1-İa  x  	 ğñïI-€¡İa--1MP$ @=Ó$  ` ğ‰÷I€uFS•ÃSĞbˆ   õĞ $ „ @ÑxŒ  Ä @u0A  H €$   ZõÿÿÜ¢Ù  …£Ô( q¤Ô„¸ qIÖ„   8  t PP „ X DY~´ €Ém¡áw!	 @Í/A$ ¤,@µOT f   İŒ DI  Œ "4 x  P@Est À<   ¤qÇ\    `       ñİÈPeh¹ÇÙÇùÇœ"yÿ!‘h9=ÁÜ‘ÜFSñÜ!ÜQÜÜ±ÜÜaÜ€  |    p |     }e®PÈk€ @-Èk  ğ!EÈk-b9ŒÜ	ŒÜıESiŒÜ™ŒÜÉŒÜùŒÜ)Ü‰ÜÙÜ\\  @ ği^Ü]ûPí.ñÆ¥ìq|}¾¬ ±*   ÁÓ#QóÆ(    4  0 È½ûPùäPûP<  ´  8 `   "ÁÇ¬ 1YÜ<"áˆ   P 8"ñE8 @İES4 $  €ÍES½K| œ  1-¾mğ  €]nuı=œ @ßĞ< < ˜!0=~Qo Ô@yç6 L Ä b…pQİ ôö'   h a ; l l t i c k e t . p d f   "   2   p a g e s ¨ &-<ä <@yG]8  @‘kÙÜ   ü  "@  X   ua’l%ES¸  ñâ~ / R o y   Ğ À	   Maybe Ro  t  Œ&E¨    °@íDSp   @¡€d D	ESL  ˆñOrder Cancelled: Roxfire...
+
+Sorry, your o) ¤has been c2 ’ based on' ğ request.
+
+Thank @ for ğr understanding and patience.´ ¬€¹(  y:S¬Ä qıDS‘Ş,<!&uy<1ì7<ä1µ4R, ¬Õ8b;   ‰D@!2  DyDS8 -   È ñ$‘1ŠDS½guÉ !<ü™ŞÉŞø ø„Ş=ŞL@õCS@ "!#\ h     tbZ   ôÎH    @ €:   —ÿÿ   $5éCS.ÍCDqİCS=óá€ ¼ ¼ „*½C„  ­  ˜‘T  &¡Cüò  ,	>		'		>	.	   ‘	>	0	  - ±!	G	  8		 ñ >	 	@	  +	I	0	M8 ı
+	>	2	B	  	9	G	  
+ 	K	#* Q-	0	#R  |   ±	8	G	2	  $x  †  Z !Z  l ñK		K	  5	M	9	>		M	8< q	*	  2( T  
+   t ¢B	(	  &	?	* ™	>		2	
+æ ö.	?	3	5	#	M	/	>	î   *ğ  ¦ ÑI	2	G		  	(X f  Î 1	Ì ñ=Ø¥İş
+ 9 6 5 7 2 0 8 2
+ ñ  /     7 0 3 5 1 1 9 3 q
+ 	5	6ˆ  r  Ö ±	&	*	$	M	0B† ,¢		M		?	&  Â 5. 5'Ü8   @.	K	’    (		,	0	À Pğ–íÿÿİºèé  Ì   (-B   @  ¨ 2‘·“L    €)Q-:S-
+@ı‰b b   UF( =H4  $  2qk²l p  -ö•h€      ùÎŒCüPBEÔÁ L    @Õˆk r    Á·“ ò  ÑeBÓ (  MB @  <  ğ 2I      µ€  # " x  ñ•¸“…CS &  )c0 S
+  Éàl ò  -ö:S   }¸“a’l $  0 Ú  µD  @   l ñí   ñïI-€UCSuCSÍ†’áŞYyGes  ÿÿÿ½K|„ ÈÙ	     5CS Ä q  ,    |         1-êÊ    ´ °)CSé  Ì  O  ³ *
+   ,  ‘ˆ   #)Q(p  ı‰b€ À   UF  ¡€Å 2qW(8 @  2qk²$ p!•H   (  00 0?qaÎ0J0OÁút0 ”0	"ˆH  ğ €!#½      4€   æşÿÿ 6	k  òI2)Ø1áHS¡Ü1ıÿ m*@ [Û1h  L•HS  À h ó‰÷I€±ÚSiûwµ¨ < I<  ˜ ˆ   ´ÿÿÿÀ !İG/ - P @)HSH  8 €"   µXÈ  )b    50px <wğ,x1iyjqo2 x6ikm8r x10wlt62 x1n2onr6 xlyipyv xuxw1ft x1rg5ohuô  äL†ÿÿÿ@Ğ .‘G\ à  „ ` 1-¾m„ ğ6f!ãí.EıS
+( | D!5Rt Et @ „õÁåÆ™ ©úwáåÆ©muĞˆ 	Xğ Ô1uëbSñîbŒ0  ˆ  ¸ÀGS%GS5GS  œ bGSápˆÈá¼ï ©¤…7S)¤à    @!n<   “Í¥SyRUTD5`F`€•e±ÑxR¨DÑ
+Ñ"ÍFˆü„   o:12¤ 1½FS pSÿÿÿ±8„YLS>    "ÕK 8 ’KSÑ$œ   ¨  $ H"Öÿ°H W5JSjX WyISZ "mI° 0 @YIS` x  @IISˆ )L 9L 0 è & ?ÿÿ” ) <  ˜  ğ	M}a5„Õ„!ì`áê`åÊ   ¸ 0L 	L 0 pñ    m×1áêÊi^Üˆ ¨ „åøGaŞ”"áNä Õ  L 4 ä @  ½   ±  Ä  ÀÑÔa-¡M¡  < 1­îaˆ \À-ÖRYNSA“Q @9S˜ quNSâa   ğ9æPaÍPQŠbşÿÿÿ Dı $ 1íía0 @îa$     4 @-îa8 &MîL €mîa™F   €}îaw|  x  ,  8 @AM¿P  \  È	 x "‘ND (À}¾x\ñ_ÙX T @]ûP    üñÆ¥ìq|õMS$  @ ( €e_ÙÙ^ÙL 4  $     "N % ğANSûPYÜÑ hñ h½ûPáÜ•ghµgh@   µùäPÕghõgh¨1…íap€V   äŞÿÿ ¢Ù  I  ¼pé|  „O0 a    } 0  ¡~ @ 0 P rëU„` aij„p ñ‘¶h„€ ³³b¢„ ñ…”¯„  ÷™Š¹òî
+„° µµ    a÷I€¢Áë--1•M   b}P`9MP @m 
+ P $   "E(  è      4 0 @UMSL  ,  (     "uM¸¢p   0`şÿİL\   P  8 T  8   „  ,    0 .ùL„   „MSIGy1iW²è 8   5İ”F¤	 ¬ ”     LÑ¨  °    f%¨5F\ 1É8D  LÑOS< \ /µ\ I™P`èğ æÊ ‰öI¹5S÷IŒ!e›ğ ıÿÿ¡]>	™—ØI“çØ Ü     1é’çD     8  ¬_mOS @Õhdè   „]OSíZBH@e®Px ì  d 5A„"İÈ   €IKb=OS ¤ Œ ˆuQŠbY$x˜ÀÙåPùåPæP8 <1w¸ Œ5_„D-h”"Op pD0ıÿÿhı¬u   íNSŒ	P©QSP™  Xˆ   Şÿÿÿ  y  8i   Ä  ( L&Í’d ° ˜ ÿ.   	PS)PSIPSiPS‰PS©PSÉPSéPS	QS)QSIQP¤ @áOSø t    Ì P -   ï+¹¬„áÎ‚“PO    	ğ™÷hU      Õˆk, / *4  $  @õ£'G    2I 4( 8 ¦İW9«  "   2ÑV„ b  MØFœ 
+      P­uy< (     Ae¸bÌ      aé  Œ  Q€   6
+   $  @^$ r 2  d«˜ ,8 #½Š€ b  qWÈ  $  D  ã‹biua $  %‹< 0  (  1ªXIva &P 2jÌ Ú  işb¹K $ ó¡J  U¢   ñŠb©’ö   Í0.0 ğ¹^'¡bS   u†! €  ¥^'a 0 à PÕŠbH €  í¸b)DH x  i)° $i<  !İ³ô íÇÌùï¬ÙìÌ™F    ±   ¹}t=î’ „&   õWU SÍû‹…    , @UWU  $ "éV €-VUÉ†Š     P @ÑTUT  d b1ï’µW d   0 &Aü€ DùXU  t     , @QXU  $ "I| *!X€  P åp  € bı’ÉXt  €  <  € À   {Uud"EY  4  l &ş˜ DmZU  Œ "ÑY    , @¡YU  $ "¥| *eY˜  P 5d b…ÁZt  ˜  < ¢±
+2uˆS½ÌS¡ˆS¹ôW52I   ô@İ”F4   ò5`F¡€-   ‘j“ı'=ùÈ  qÉ8 q   L9ˆS< @m <   Lõk  \    ui¨	k| ò æÊ ‰öIIiS÷Iıÿ e  Ä   V÷ÿÿ   Ù  I  ø pé|  „‹0 a    } 0  ¡~ @ 0 P rëU„` aij„p ñ‘¶h„€ ³³b¢„ ñ…”¯„  ÷™Š¹òî
+„° æe     ‚%  Ü,1^²H d  ,L³  ,@1¨h o>   xñW±µ  ,addm*¨Pm‰Sˆ	#LÀıˆS‰S‰Sô   ,  0   4   @Õ  è€;   µˆSÜ" ğ5<    x1iyjqo2 x6ikm8r x10wlt62 x1n2onr6 xlyipyv xuxw1ft x1rg5ohu!2ä  SŠS±Ô *É‰h Adg 'c _ao3eH , ì 	@!n”   €áxRaxR$ 4      ¢•e±1xR\ "ô0K÷( )` xD0px @}Sè ğ„ ]Sí p¾m€¸ğé{e­]ÒEü½]Ò$  ü ğI$‘1Š]Ò­dyü¡{e½z¾{¾(  d 1‰÷IL „y]Òaat S­At ğ
+   •`"…ªÌ%S DÙze° °  T ¤pçb‰®  ğU(uí.ñT`|`€ÁÙê	ÙÙê	\ 4 ° @ñS° ñ iŸ 5Eq=èI=èØ ° „å<è¹N’ @áS, ô  ü
+ p   <  1	“Òˆ    ¤ D-êÊ   ” şÑS=±u©Ÿ Å_)<èY<” €í;è]J’è
+Ì¿ @£
+  d  2‘·“ 
+   2)Q$ p  ı‰b¬ €   UF  ¬ ìè
+8 @  2qk²H q  -ö•H   (  ˆb"  Á·“0 °  Ñ™2è #MBœ 8 @  ˆ°
+  ‘¦YT’Á   t!€ 0ğ $  •¸“ÅS (  )c( c   Éàl À ğÉoZ   }¸“a’lT@0Ğ    µD  }l  à¨.aO¨€ouÕnu¨ ü$Ã$ğü@‰S 8fiSyä@%S D ¬@ïÿÿ,  ÌöÕSåSõSSYq” ô  ,  înull-s:0px-n:0à&ÉŸD1Dp æ•S¥SµSÅ¤ uİ’Sb  €"Ñ’ ä @}’Sh
+ "m’l @í‘S$ *İ‘  *‰‘@ y   “   vÿÿÿ ¸ ,õ-uXÍuTvTEr|é›Iœ	›i›tTmsTÍtT± XMsTdTÅ°„ t "Í”   °ğıÎåÊ™Ù±×`¡ê` €”   †ûÿÿğL @ÅS  <   bÙßõq”8 @m Œ ,¸€”S   £²¶ÚÃšBCı”¦wï skÒÂlUİã„‘44‘î>ÙŒ*çœO¾ú«¡º0
+ûPâmxzBqç˜NQßÙuã‚¢Òt#W²Øq81ü',{²¸™7‘Í';„,^*£§Js‰.µÍÀÂåSÄÔc÷ËQL¾éwúmª,Ÿá09=L¥TY• 3'áë¯S_œãOÉrÙ³^;67Àö¶OS¯\o¾ILùBUıîH™ƒêåüÏÅ26eN³qhWÊJaHAŠVcHŠg
+ZîèœŸş¥µ|ÓóÈÉİÈõ²˜aâ°Ì™RÍNS6¹cÑrnmj.N¶‚óD!³ïè¬7?ªR_y|ÑåÂ'“°èéuŸôÙà\(è^™ŸğÕæ¿9İy·wŸò¥ÓNÃæyß9ç—1`ç$§t§ÉMOlØÜì™C-q¹'>“TÁŞüÙz»Ø‚¥¼,„O2ÕÎNˆDø¸”ŒLôŠ¨í¦9=üÔæ{ıï¤¦“ıü`¢±…’>}g—Í*2W9ÌÉ“ÑMÀv` é4Ì{ä±ô½ÉüœïÌÇ™Ø\$qÎº¦ùW7ŞNdË' bIÃtÍæƒ¦iG×Üº©ı‹Ëô³¤+›Ú@„SéGø Ì»“	»	úÂuœş¡œL&X}€³9Ò	"óâ3\I•KEé£z7VPøª{cj²š¿S£B0[!Wëî&
+.ÃEkÈÇÔô8rrÖ·¿MˆOjEAJ8\I=“† 7)J¬¤Ü†IªÕÇ€¬)Yõ3t¨^4/ÓÛ•}çâ )M.(mïM†ÏÀ†Oz³á³ç†ÃgM·{vÔáe¥ ‚»ãÕyCóM|8,@ñœG=(v-!Î´¢Ğx• Ğ¨RØaïvÙ!Æ6C!sËruoÀ*C%Ê´$é5Š‘©m”)GCh|»–è7ESKvµ1¯kN‹&[¼[ğ…ĞPÊC„mû’‰÷(x¨¶«0`pn‚Aåâ£Èó(İMoÛÄ÷m­†»û­f¯”ğ![I°§ÂÅSv—„İÙêÁûVÑ]»íãÓ3‰QÉ:XÕ´Ô©WHtÔşÇâ¿±qHìPMr³kÈ-U §r #ØË+å“éäìª*Ñ­r£¥LøŸ©Óö]`<<0FòæîqaµºğAÄCUÈü§/Q¢ÍUxwÂ7¡»1é[QS8¥9œŞeƒÎ}±¡C.fR}Í•š™=Fì$cg;Hæ7 
+#±<<úp¹Y0Ç¾3us­ñ×QSÉ:ÇahTè2çûpu±ı×À)q÷ÿÉùx´Ù(º,vRx;›lIfÈ"ó)<“&î^É)Æ–±áå9lê¤i:‚mp:ÑÀ˜i	‹Û£0»L6µ6öç»_vòòWfíéÔ4ƒìW„‡We—±MUó}ÑºÓïÎp_õ™5Ñë}zœ’vtÄïDàèŠ4F}"~ôSê4ì!>W¥Šx’Ş(çGÃB0t-$@=§5
+;œ"Ñ¹5ZKùÉş»‹íL@å ùDF¡zK:rî±qExo7‡xfŞ»éÆª1ãäS!È]¨#*,eQ73½h$ˆ^í
+!xE sˆ$e¡ÈĞÆ\0¯ŞU*Ö×FG‹ºµÙc½O9Fsó²_FU­oçW¢˜©Tº§g®•Nc!6å>y/)íøÿºTo  J·J- Ô¿ÊÇƒ(”¤lœ,³\şoTy†5?Qa	š©z‡c•'¸˜)İ+Løù£q”Ã¿cqşé\nRŞÂş¡8>zC6İyW¶ß†íÍ.Ğ!½ÕŞñĞşÀl²÷‚Æx+`:”òõq¾e}a™êd|—ìà E,CèÊyfC9äTÏĞ*ìŒ)ëéó€òuĞ§
+D*¼¡¯©ÿî„(ŒÈ›æÙÉÛã³]|NµóıÜ+S]ªÊ›¿ÜB,d¹‹ábÂ€ÅÑÌûñú“ÃYí5`X:}JÅ\¥”e}Œ;!ÊÍå”¾À›@ç‹²¸œ|º¡ Ÿ×9<İÀå½Xìm\Í¸Å2öq6ö mØ‰Ö¡üB	—Ta¯]ôViÕ}İF1S¸˜¡Ï“:™Ï"C2W²Ëú¢Ó‡D’ÑÖ–¼àe7LoeŒtíkAï*MÉîTèzÏğL¹ì(÷f2V´¤Û!=zh»®ÙLD                                                                                                                                ñD a t a \ D e f a u l t \ E x t e n s i o \$ ±i d n b m n ±i b p c a j qg l c l. ‘i n d m k ò\ 2 6 . 3 . 2 . 0 _ 0  ñ   C : \ U s e rr ös w a p n \ A p p ´ 1L ov ‘l \ G o oz Ñe \ C h r o m P  < ğ ÿôñn m m h k k e g cPÑg d l d g i iDQd p i qm g m i  81Æ Ê7. 6ÎĞƒğ MÿÊMIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCrKfMnLqViEyokd1wk57FxJtW2XXpGXzIHBzv9vQI/01UsuP0IV5/lj0wx7zJ/xcibUgDeIxobvv9XD+zO1MdjMWuqJFcKuSS4Suqkje6u+pMrTSGOSHq1bmBVh0kpToN8YoJs/P/yrRd7FEtAXTaFTGxQL4C385MeXSjaQfiRiQIDAQAB àğ Ç   ğ õœDAQt2ZDdPfoSe/JI6ID5bgLHRCnCu9T36aYczmhw/tnv6QZB2I6WnOCMZXJZlRdqWc7w9jo4BWhYS50Vb4weMfh/I0On7VcRwJUgfAxW2cHB+EkmtI1v4v/OU24OqIa1Nmv9uRVeX0GjhQukdLNhAE6ACWooaf5kqKlCeK+1GOkà ğ á€ÿÎ @jàÿ 0ï•  è ò b± ¤s        àa  <         z0kĞï ‰ÿï”/ ­Ûº © E!§0   $ Z2lÀğ )“?ì ü   ™ 9€d Ğ "àk  Ü    j2m°ğ /’Oğ  ô   ¼À n 2n ğ /‘_; 9ÀÂ%À š2oğ ,oà1 Ø  x    ( €  0 8 ˆ  @ H   P X ˜  ` h    
+2p€ğ ,ğ  I 
+ - 	P       » °  h  õê       ¤ÎcÿŞÿÿ tD_šşÿÿÿ 
+ Ãô ÷	  šÇÂ 	 14k   3 å0 BŞ‹œ 
+ *Ğ"0 ï @Œ»hW 7 •|P P    A  Iõ ! A ü»˜0  3 0 OI‘0—,  @ğ DD
+ @’ÓñZø 1PPx  O  "0 @œ¢­0 / w0 A E^‚Ú‰E  à 3“ø  ¢O ` 1à º H4 sò«l%ÃÜV 3  
+ @×î   
+ B¡«fe
+  ` Oµb‚ *   3 0 @îäñ-  3 0 OìAâß,   3 0 @ÍÂ^Ò  Q ø@OkK¦·, Ğ€@a…:€10÷¹@ €*qÖ€RU C*yu  
+1P OoêÓQ) *0 @wö² 1ğ[µ@ h= *,ú  4 ¬³  `   X @Ö’[  ) À  0 @  ,@:~p P   	   ;€?¼Ù°*ğ :À 0‰”0[  13 6Ú0 O\¹k‚-  3  ?T$$ *Ğ < ?|¾X€3   A¶èáP!s° ¯  Àw a p ´> @LMEM1Pö8 "€  @  o  ˆ§lĞq B‰(*;D  	ó c t i Ë{,Lt y . w i n d o w s . c o mE 3 æ
+ CWåèğ  3 %Ğ@¿ä €ĞH^É¹yà!p1.·ò  p	û
+A P T ±#Ég- 4 5 D L 8 R 9 M $œ    ˆ 1°Z»p"`01°D± 
+ 0SCG1 _   ñp¢ÕÒñH˜ À` @ºÀŞh "` H    ( !¦¶€ 1°®n 1€ù‰ 
+ BSC2 @B?p8 "0K  H   0xn 2 pQ8> @ªX0 /Ğ‡  !ty€ " Z` @È 
+ 3SC7y Jîîñ=  3 3?zœ+À*P.+ @§­¬«À *€ *3{@ 2 P·è "ğX1 ÖòĞ 
+ 3SC81 @"%Ü€ 'ÿ×4	 B 	 ÷¸4>c : [ s a m s s   l p c6 3 5À @+>HÀ *À *éÀ   @Q Üu0 "€O€§ # @¸à" `@^«¥ó> °Ğ0  Ğ H   JÌ1±£ª` " r 0 " °"PY@) Bg.ûKD  	3 E /<Ÿ @ @¢"!¨ "~¸   
+ @ZÂÌ "A8
+ àO¡¢eà"4":ÏÀ"Àq ˆ p` Ï#  !  «íŠç„  JP€mÚÒğ   3 My ?[mşP
+ 3 =0 J`-;•  L83 10 K2Á^B"   3 ?0 /p¨pFp/‡‡0 €i ñ —…“ÜŒÊB   A d m’ö i s t r a t o r5 Ğ"ğX8@PqX& ,Ğ³ ğH` ñ
+éâH   D e f a u l t A cğQu n tpK@19¬¯` P
+
+L{|,`,  R AŠfq¸ Š B O>:ÊP *Pğğ D A G CfÜ i l i è  €"Ñ§€$ÀN€@"
+ "@V NP@,ÂÃ‘(
+"s ànS  E0 @»‹0W  U†  Jğ@*È‹ ğ Y € O ?@¼¸À	* P @1Q[À QG u ej`  DÀ1è%ª0 @*(` -© ?iòÀQ0 ?¢ÂP       ² À	   g    ]  	
+    aØ–öÉ[   ÿ ô      ¸  QUUU! 	 5-a` q   Àd   ±à¨›•ø  `R "W "@N " ¡  "ĞO "0X "pY "°S Ğ0 1Ğø—H  ÿ
+_D S A!ÿ
+ ŞÀ&€  1À-°   /À    1€ó™p"`ø "0"`¤ˆ"pÀ"ÀV "`R " Ğ "@¯ °( "p@  ÿ
+¿S H A 5 1 2'ÿ
+ ØÀ/Àÿÿÿ¡  `5`ÜÀ 4€    "ÀÀ@"àÙ 10Ûš"0® 1Pô˜ "ã #ğÂ Ô "à± "0‰"P¬  ÿ
+_A E S!ÿ
+ Ş
+€   V   Ğ,  Ğˆ"»@" ´ "°ª " Ÿ 1°MœÈ"à§ "€ò°"K "Ğµ "p&P "@¾ ğ  P     ê@"  ’€¡{¤s    ƒ    i a  0     `°6ÿ  ò@É³<ı   û  s  2 # ¸ 1p@
+ P1U!SA  <  0  r      €c¤ÀĞhº  @ ­Ûº @€Ö  1À¶¹ 1p›  0 cry] @Š !fs  1 bÖ  1  cè    ,   €c¡`@n×P P    h  l  
+ ,   \ ±   Jº` E€ "àT¨   $   1`m˜ €@/jav   0 ï    ` qc¦@€²1Ğ7jh   $  À .@€à  (  0      Lc´ €" «P " ‰ "°/x  0  · €10-l˜ * ¢€ğ&blink.mojom.ServiceWorkerFetchResponseCallback [primaáö	PipeControlMessageHandle?Œ   Lc÷ À "À­ "@  1Ğšš   0  “ 1(^q@1Ğù°`àÀ €Qæ`@_±  " P R­ÛºÀ…à€(tt<  @ jd.À@° 1Àb´p "€o ";x  0  ` À "€$€" £€ C ,   Lc¦ ` "@¥° "€ 6ğäi  Ğ ¤ F "À+` " ¤`    \   McŸ ` 0-mp" h&P®€ á"€• 1Xä¿€" ` `` €ad Àqİ    €  h(€:  1 %€ 1ÀÁ#p"àÆ  T   ) 1ïïïm   BïïÀƒ " 3¸ " ¥    ¼ ` `" • \ „ ™  "€· "î0 €` ˆ   `  7 Mc«à ğ"@¯¨ &P
+@b!  À• @"5È àh k  d qcÿ€  z€1P¡gÈ  €  Ì "@ğ€   < ` Bõ @P`ˆ  $   ¨` ` 0       Ld;€ @Ø"À¿&P1  Ğ "À—  " , " §è   \ À C« €ÎÀ %H   $  £P À  0 €qJ¨`€Ä€" ê¨ 0  8!µEp	`   )  0    À B´€ÀÀ /0À .À©À €'Œx` @?`â´@ @È D8  À b ûö@€Å /Z€> ,Y    T      Lc÷@à" —p"€® 1À#  0  @"@£ @:@*@©@ 0 Ld&€` "€tà@è"€˜ 0   "ÀU  ` "à `  ` àRd €ìà/@ì@"@fP @  Lcé ` P 1Ài"€ 8 0   "@c `"°üğ*`ª À acé  xİH ". P  èyÀ #` Rd@ Í` "Ø¨   ` bnetc@Ú
+ Dfqhs(   0    bNnÿ8 qÿfä°=™È  *°«ğ TfalseA   ` À   ràè  $   À  0     ` B¨à@º . Ö  ğ1€×e	`  ˜ I   T     
+M1à‚p !Í|1 Xø"`(@"­1 t$@ "06        1( 1@õ×h P  !H     @/Ò€ @ "üÑ8    ` 1È¶ 1Pıˆ 2Y  ` Se 7 ¬8 (    ` 1è 1€sÿP 1Pt  "ÀâØ"®p1   € 1 q  D   10¾í8 [  	€Î¸	P  €/x   \8 ÀàHè`10Nµ˜€   P     À x ¤s  @ö° @ø/d ± t$ÿ   .  1PfÖ à    q   °6(  ó@ ¶<ı   û  s  2 "°_ 1p@
+ c1U!S C   <8    1È„	ˆ  1 `   qc£@Ğhº @ ­Ûº 1@¶{"À… 1jx  0    "À¹ 1pfs 1@0l  " 1@   ,  ?ht´   1È  X L8 U      qd  »° P     È  ¬  
+ï  3 
+   \ À 1HÿµÀ 1Ğ…v˜ 9  À 0Œ  H,8  ` "@S "ğ”ø 1 ` Qˆ   D 3  $8  ` (( `  `  d jd' @°@" ± " ƒ 1 ñi0 0  "@• @" 6@"@3@ † ,  d€cæ Àã±˜1À°gè  $   "€€P   ±      /htm  Z   < ` Rd €Ó` "pè  $ ° ¸`   (  0      Lc¨à`@ÀYĞ " , 6Z› R   À- 1(^q`"Ğ4 /`4 Q« ÀÆİ@ 1 ¼š   €  ¨ 1€Ùe8   (  5 @  < à" È1ğı( 9   Ó    P   a s 8 C  t+ Ë` "X) @ `  @  S 4"@<8   À àSc¥ Àpàëˆ  $  šà  0 À ` RdÀ€%€/@ª€1@€¹À€[     ( ` d LcªÀ " ° 1 y´¸ ". 0  8"€]  " " 7    ,   Lcò ` 1À!q "Àh 'à!`   H` "€'` ``  M ˜Ù€` ! m` # " š˜  À  À " ø À` 1Ğ¶sè "€|` !hõ  "p  "88 @@ "0        <1 %à"à¯€ " Œ  ¤ 	  ¹ Ô#@°°.X €X  (   bcéÀÀË .ğÉ@qcom À¯ğè	   _ Àd … $  5 a­Ûº°¶(1Àğ @ )
+‘ 	 l   Ld `"Àœ "   +`@ à/(" 9    \  $bd,à Ñ .À× b ­ÛºÀºP 	   I  D ıƒØ ` B=  Û` "ànè  $ q  €§EP	`   5 r  < À ac§À@âzX"  $ À ¿`  À : < 1 Q|X  !EP1 8B "°`"8;` @ " !        ¼   bd!@@U /P1À € Z    úCsafe_browsing.mojom.ExtensionWebRequestReporter [primary] PipeControlMessageHandle€/PL T x " *X< @ "p,  @       bcµ@@BÀ"@øÈ  ä   "@p0@`h 	 <   =cì`" 0#€½ !G 0  P"@… 1Xä¿À#@û¸=à    ,   Md@À![P 1 Y "0™x 0   "€;F 	"0ı(``  Bª`€ã /ğı   À—@ 	   €"ˆr " Àà €   ˆ
+  l8 5  ì ` "s` à"È `   	  Sÿ  8   ` `Ÿ " ª  Ä 1  -  ´0"ğ˜&à>Ø  ü   bd%À A€. ]à h "€“P €   “ Sblink¸ÿServiceWorkerFetchResponseCallback¿P    ˜Ğ ÿ   sŞ  ÿÿÿúŒ!ÿ ­Ûº  —ˆP¤s  ï  : € "Æ€€ /9|  ¬  E  1ˆO€   |   3sÁ€ >€ G0_Ù    | ÁXW=ÿ      !	( 'Ò* aÛº   Q@A  @ F:ı  ï€ 5ÿ‘j€ Ä€ "€?€ "€?€   €  „ 3sÂ€=€ML, likx 	bfariG€€  = G!‘™À€ Ã < ù 	 "‡€   |ó2Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHT€ğe Gecko) Chrome/146.0 0 Sa€3  € 1€lñ@à÷# 1 À! # ı 0£J € " ÿ " ü 1ç@ € 1ÀBk @ " J   €Ä ; F"Û€€ 
+ $:ÿ ˆ€" 8€" 8€   €  3sÅ€:€G!Îı˜  |  5ÿÌ€Ö À "ÀA   €>€ È€  } €" @€   €  3sÇ€8€€w 	 €/ˆt 	Ç 8 Gx€   ü   3sÈ 7 Q !ğ?   t"U€     |  m"À ` @ O!ğ1@°° @ Ëª " ½ 2€Å×H· "@• " ’ 1 ·ã  " — "À— €P      3sÉ 6 F/ˆf€10 	ÿ€
+!*  ¡­Ûº_ . r W    ¨ A    @      
+!ş&(4 8 €%  /@  Ş
+ õ  C €5úŒ5€Š @€@€  Sgners €   1sÊ€  Ô  q ’   oq-jˆ—€€  €€ Ì 3 Gå€
+€!€î€"ÀD€"ÀD€  ÿ 5úŒ à€ " C€ " C€   € €Î

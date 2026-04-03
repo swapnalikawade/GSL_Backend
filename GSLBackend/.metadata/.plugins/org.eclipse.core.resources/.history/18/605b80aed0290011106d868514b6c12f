@@ -1,0 +1,220 @@
+e = this._zone;
+                if (!zoneSpec.onScheduleTask) {
+                    this._scheduleTaskZS = DELEGATE_ZS;
+                    this._scheduleTaskDlgt = parentDelegate;
+                    this._scheduleTaskCurrZone = this._zone;
+                }
+                if (!zoneSpec.onInvokeTask) {
+                    this._invokeTaskZS = DELEGATE_ZS;
+                    this._invokeTaskDlgt = parentDelegate;
+                    this._invokeTaskCurrZone = this._zone;
+                }
+                if (!zoneSpec.onCancelTask) {
+                    this._cancelTaskZS = DELEGATE_ZS;
+                    this._cancelTaskDlgt = parentDelegate;
+                    this._cancelTaskCurrZone = this._zone;
+                }
+            }
+        }
+        fork(targetZone, zoneSpec) {
+            return this._forkZS
+                ? this._forkZS.onFork(this._forkDlgt, this.zone, targetZone, zoneSpec)
+                : new ZoneImpl(targetZone, zoneSpec);
+        }
+        intercept(targetZone, callback, source) {
+            return this._interceptZS
+                ? this._interceptZS.onIntercept(this._interceptDlgt, this._interceptCurrZone, targetZone, callback, source)
+                : callback;
+        }
+        invoke(targetZone, callback, applyThis, applyArgs, source) {
+            return this._invokeZS
+                ? this._invokeZS.onInvoke(this._invokeDlgt, this._invokeCurrZone, targetZone, callback, applyThis, applyArgs, source)
+                : callback.apply(applyThis, applyArgs);
+        }
+        handleError(targetZone, error) {
+            return this._handleErrorZS
+                ? this._handleErrorZS.onHandleError(this._handleErrorDlgt, this._handleErrorCurrZone, targetZone, error)
+                : true;
+        }
+        scheduleTask(targetZone, task) {
+            let returnTask = task;
+            if (this._scheduleTaskZS) {
+                if (this._hasTaskZS) {
+                    returnTask._zoneDelegates.push(this._hasTaskDlgtOwner);
+                }
+                returnTask = this._scheduleTaskZS.onScheduleTask(this._scheduleTaskDlgt, this._scheduleTaskCurrZone, targetZone, task);
+                if (!returnTask)
+                    returnTask = task;
+            }
+            else {
+                if (task.scheduleFn) {
+                    task.scheduleFn(task);
+                }
+                else if (task.type == microTask) {
+                    scheduleMicroTask(task);
+                }
+                else {
+                    throw new Error('Task is missing scheduleFn.');
+                }
+            }
+            return returnTask;
+        }
+        invokeTask(targetZone, task, applyThis, applyArgs) {
+            return this._invokeTaskZS
+                ? this._invokeTaskZS.onInvokeTask(this._invokeTaskDlgt, this._invokeTaskCurrZone, targetZone, task, applyThis, applyArgs)
+                : task.callback.apply(applyThis, applyArgs);
+        }
+        cancelTask(targetZone, task) {
+            let value;
+            if (this._cancelTaskZS) {
+                value = this._cancelTaskZS.onCancelTask(this._cancelTaskDlgt, this._cancelTaskCurrZone, targetZone, task);
+            }
+            else {
+                if (!task.cancelFn) {
+                    throw Error('Task is not cancelable');
+                }
+                value = task.cancelFn(task);
+            }
+            return value;
+        }
+        hasTask(targetZone, isEmpty) {
+            // hasTask should not throw error so other ZoneDelegate
+            // can still trigger hasTask callback
+            try {
+                this._hasTaskZS &&
+                    this._hasTaskZS.onHasTask(this._hasTaskDlgt, this._hasTaskCurrZone, targetZone, isEmpty);
+            }
+            catch (err) {
+                this.handleError(targetZone, err);
+            }
+        }
+        _updateTaskCount(type, count) {
+            const counts = this._taskCounts;
+            const prev = counts[type];
+            const next = (counts[type] = prev + count);
+            if (next < 0) {
+                throw new Error('More tasks executed then were scheduled.');
+            }
+            if (prev == 0 || next == 0) {
+                const isEmpty = {
+                    microTask: counts['microTask'] > 0,
+                    macroTask: counts['macroTask'] > 0,
+                    eventTask: counts['eventTask'] > 0,
+                    change: type,
+                };
+                this.hasTask(this._zone, isEmpty);
+            }
+        }
+    }
+    class ZoneTask {
+        type;
+        source;
+        invoke;
+        callback;
+        data;
+        scheduleFn;
+        cancelFn;
+        _zone = null;
+        runCount = 0;
+        _zoneDelegates = null;
+        _state = 'notScheduled';
+        constructor(type, source, callback, options, scheduleFn, cancelFn) {
+            this.type = type;
+            this.source = source;
+            this.data = options;
+            this.scheduleFn = scheduleFn;
+            this.cancelFn = cancelFn;
+            if (!callback) {
+                throw new Error('callback is not defined');
+            }
+            this.callback = callback;
+            const self = this;
+            // TODO: @JiaLiPassion options should have interface
+            if (type === eventTask && options && options.useG) {
+                this.invoke = ZoneTask.invokeTask;
+            }
+            else {
+                this.invoke = function () {
+                    return ZoneTask.invokeTask.call(global, self, this, arguments);
+                };
+            }
+        }
+        static invokeTask(task, target, args) {
+            if (!task) {
+                task = this;
+            }
+            _numberOfNestedTaskFrames++;
+            try {
+                task.runCount++;
+                return task.zone.runTask(task, target, args);
+            }
+            finally {
+                if (_numberOfNestedTaskFrames == 1) {
+                    drainMicroTaskQueue();
+                }
+                _numberOfNestedTaskFrames--;
+            }
+        }
+        get zone() {
+            return this._zone;
+        }
+        get state() {
+            return this._state;
+        }
+        cancelScheduleRequest() {
+            this._transitionTo(notScheduled, scheduling);
+        }
+        _transitionTo(toState, fromState1, fromState2) {
+            if (this._state === fromState1 || this._state === fromState2) {
+                this._state = toState;
+                if (toState == notScheduled) {
+                    this._zoneDelegates = null;
+                }
+            }
+            else {
+                throw new Error(`${this.type} '${this.source}': can not transition to '${toState}', expecting state '${fromState1}'${fromState2 ? " or '" + fromState2 + "'" : ''}, was '${this._state}'.`);
+            }
+        }
+        toString() {
+            if (this.data && typeof this.data.handleId !== 'undefined') {
+                return this.data.handleId.toString();
+            }
+            else {
+                return Object.prototype.toString.call(this);
+            }
+        }
+        // add toJSON method to prevent cyclic error when
+        // call JSON.stringify(zoneTask)
+        toJSON() {
+            return {
+                type: this.type,
+                state: this.state,
+                source: this.source,
+                zone: this.zone.name,
+                runCount: this.runCount,
+            };
+        }
+    }
+    //////////////////////////////////////////////////////
+    //////////////////////////////////////////////////////
+    ///  MICROTASK QUEUE
+    //////////////////////////////////////////////////////
+    //////////////////////////////////////////////////////
+    const symbolSetTimeout = __symbol__('setTimeout');
+    const symbolPromise = __symbol__('Promise');
+    const symbolThen = __symbol__('then');
+    let _microTaskQueue = [];
+    let _isDrainingMicrotaskQueue = false;
+    let nativeMicroTaskQueuePromise;
+    function nativeScheduleMicroTask(func) {
+        if (!nativeMicroTaskQueuePromise) {
+            if (global[symbolPromise]) {
+                nativeMicroTaskQueuePromise = global[symbolPromise].resolve(0);
+     
+   J„ yGã±MéÎœj8Ô¢p>Ú¨vDà®|Jæ´‚P„
+ì
+º
+ˆ
+V¶
+$	ò	À	Ž	\	*ƒøÆ”b0þP·Ìšh6Ò n<
+Ø¦têAÝ«Y' õ Ã                               1eYD8D89EZU4pCKe0PS/89/PDjNrIHGkl/NmUqWNeCRBs=I®1eYD5jQUgF0A7TKW4q4K0oVpnYumY09zeXtil1iUgO4Sw=eƒ1eYD/eLsDrTadSYZTooQ3tNx9lPKUP5ob+Zqy/X5NaPek=G¸1eYCrdd8vYB9AjBt4dAXnLcakI7ssRZ3EW/CBqfnF2eY5fTpoG1plYQRYiBf8T/SZ5hqe9tZI7z1kCZx6GVvwU= ‘;2eY8RKgaj5Nkd2J8Z4Ms3a3F5uzd5Wzfc2RRdhd1Svi1o= ü2eYADu8R5QF76+5vJuCqlv4jzbzYBJGgYki80zald9jQA= è2eY9P9mFVTPztA4++pFzf1T8UiOBYGOgGh5I8YBVxaFBM= Ž2eY8MZrR3IW5B+qgmA/IHenxlm69sD1WfsMkrqs3xOj+g= ˆÜ2eY7JmQaDx+0dTQwZhHH3vntKF9C3gC/JygouSFp3CXLg= ‡2eY6Nyx0RV2Dv2hXQiQmNPjG33093NU+SbX/YVa8RQmjU= …Ù1eY2NXyauIadWh1g2XkjMCvJ8VB+AD40AXalG/GWH9YtI=g1eY2N/+unga9wAXuQb8YSdHEbB40+kqwLiHGFz6Lv/9uA=kŠ1eY2FUPOZKv/bJoZrKn+YkYLEAg4njt2XpIo2znxTWcGI=?Ä1eY25jjECGWYOK6AYJYZbFV6G6gY6gynhKL+n1gs+Ipk4=k_1eY1zxolcWNvjLJ8S3qOlgOD9dRIAYkFU/spdeuYLRtwY=#1eY1r+DLgvUNVXTjp4bY5l3OcJajsJn/+JFp3JguwzRQM=µ1eY1lCeanS3GUYhKVubfoZ2c5ACFErD3RaND90WW26uF0=N‹1eY1htOZILwOjY5clMuFaKrH5THJWbK9qjGuzH20vOmI0=.1eY1hGRSLxFo1k2VbofF17+a1rJrBYX1wRoAEBDkWMT1E=Pâ1eYAg+dqF9e7mznZyL91HQ0Ioaaoj5SfV7a0cme3ZjRvM=J1eYAdtkfmcqYovU1siZjRtrEOYnzyRetSjoQtlJ7wbyGI=²1eYATwf+33XNkgCVm9C1GTCe9RWiFNOh+mFAzSehL+Ac8=sC2eYAJ0Rb2KnebFzj5sOIsYQzJbZHcBAQ5cz+DDQOeIFcU= 1eYADWBcJooQYmvXiKjuVMFCWq6fHlvj7hDH7H2pCCCrY=	Y1eYA7+CuZAixWj9N4OIT6IxlkwdHnLbkjxzX93/j5/N2U=÷1eYA58yc6PaMoUk2oZJBX0/yX3vF6V9NBODTnu/2S6nGI=uL1eY9yjoqZPN6TXroMU1y5fkCjczL7NxFF1jHxqa0xKeuI=;01eY9wXgVYA2b1G9BGSRR9OFuH40OLiiIC1njAeUHSmgjA=[‡1eY9iYWnv8hi9NdnVx19p0VxmRqYHdirVXH44z7w4wiSU=|1eY9Z0PoNprrUAaT8IF8x0kOCbUJDLP3hoqc3gOccG23o=b1eY9J1/l1dGu7j1hZixIlDj31h5Je1cv1sQH3x4gT5UC4=1[1eY91sFAfQqa7DqBTdVIhK0l8Ov3MuHAxsFK6crXU0xWo=T1eY8oNGlOLiIoT3gMDxtOEyYeC6TneCNUlpCAysGdHdvo=$¼1eY8naTl1kCgOkHG/8+mVTctYoK5XWDKwbp3etqwMaRVg=Jd1eY8j8LW7CiCyPtcZgKVsmeeqydAy5VJuzrcaaBihMcoY=v¿1eY8b3P4kLilyRUBaaxLznj28NuEiJXgUwndp2y7CDEjo=0ó1eY8MJJbj4pjtnVAIUkaZGSHiym+xXqPvADVZf1PYX4eM=qš1eY81tgVrHFRUvG2j5hRZB24sKjBxJ1/NlhgfaSd5E9sE=681eY7yPsrNOFHmBjw0DylElmSwnZj1AzvrjMQib8GJsA8A=1eY7mgmpBam1NGevHBhUG3gHTEoHHPCov8HCwJ62pbHb0=dò1eY7lTpCVOwofUzo+pCUBSRwO+8w921wFC9PwT4PhRJf4=	ù1eY7c+It2QFoarUYmLA134lE/en3EQe/Gi6zuZ7CGn3l0=-¥1eY7FmhV1ggm3IWjjCDBFE7jOkcvXrkN5x36xSK61Akqs=Å1eY7CexFLafU+z2dzR7fGjoTmLT09qwxvUQi2dQePYbK4="û1eY70UK9l2BuIn52Rqxi0HlOisxjeffoZl8kK2cN6rGOo=½1eY6vLfz0qkJAvuzs5uGPIh0Jb850x6ao7akD1WoXvVeE=eÙ1eY6rxkH3oJYRjNHACs2eVzmR+23SnjbptJ9IMbh5mdnA=Sº1eY6q2XKW/Z1W1l6oczrUF9tbznAS7YGg1oKhKtcfhKnE=D1eY6NZJ1oS5hw3qz6dJPHY+e669uMp2F/pqiaQImr52Tg=ô1eY68Im8ZJE+po4O3kzc256IK/npQ6wr3rYKxo5EYkFpI=”1eY63s8ps85VG2FW2serREKSpOrzoeFT/KqYr6wk/FTDY=>@1eY5oQT1ASjprQOBQT5kPVqkZ5CyIVx0tiM3MtAVBm9v4=\—1eY5iTjnpCbvpJcgbPhAemIDgoMNQGRXY5VU2NVJx60LM=61eY5f5w1N3cNCsECVUF3tK9AjzQJzf9GvGZyzV2SOzcZk=NR1eY5aUtz0YyS240pdFUsc3DBehTahVX9QXdBz0kD+0yms=ƒ1eY5YXVYGQM+UQmVHMsBLsMt6RIyDNsw2R+QgK8gNqiws=\–1eY5Is8C7CdrGbwttGe4g1P5NZdINb7YJCR9hhu8M2KJk=xå1eY5Hib7BPjoifOjUPm6BSgnzTlvQ+rciM09j4woRWFUs= 1eY56oiyvvkmUO2+RzudgwJ1JNy2ZRuqk0+HHkXH0A0+Y=P=1eY56/Ux/jF6A2Hunlzj5eKT+yzJHOlMl1b3kZ2uHm/aQ=XV1eY55CZVPe9r/hDIPTVCq4m3GF+v+GKd/YARu7Hkj/Qe0=1eY523v59iz6qUE4YjKPlxjXmOg+ZBtC+8wCErRuhHgDQ=+î1e

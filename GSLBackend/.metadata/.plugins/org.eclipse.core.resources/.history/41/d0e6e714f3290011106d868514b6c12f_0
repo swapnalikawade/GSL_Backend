@@ -1,0 +1,245 @@
+package com.jwt.oauth.service;
+
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+import com.jwt.oauth.config.jwtAuth.JwtTokenGenerator;
+import com.jwt.oauth.dto.AuthResponseDto;
+import com.jwt.oauth.dto.UserInfoDto;
+import com.jwt.oauth.dto.TokenType;
+import com.jwt.oauth.dto.UserRegistrationDto;
+import com.jwt.oauth.entity.RefreshTokenEntity;
+import com.jwt.oauth.entity.UserInfoEntity;
+import com.jwt.oauth.mapper.UserInfoMapper;
+import com.jwt.oauth.repo.RefreshTokenRepo;
+import com.jwt.oauth.repo.UserInfoRepo;
+import com.jwt.oauth.repo.UserInfoRepository;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+/**
+ * @author atquil
+*/
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class AuthService {
+
+    private final UserInfoRepo userInfoRepo;
+    private final UserInfoRepository userInfoRepository;
+    private final JwtTokenGenerator jwtTokenGenerator;
+    private final RefreshTokenRepo refreshTokenRepo;
+    private final UserInfoMapper userInfoMapper;
+
+    // ================= LOGIN =================
+    public AuthResponseDto getJwtTokensAfterAuthentication(Authentication authentication, HttpServletResponse response) {
+        try {
+            var userInfoEntity = userInfoRepo.findByEmployeeCode(authentication.getName())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "USER NOT FOUND"));
+
+            // 🔥 BLOCK LOGIN IF LOCKED
+            if ("LOCKED".equalsIgnoreCase(userInfoEntity.getUserStatus())) {
+                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,
+                        "User is LOCKED. Reason: " + userInfoEntity.getReason());
+            }
+
+            String accessToken = jwtTokenGenerator.generateAccessToken(authentication);
+            String refreshToken = jwtTokenGenerator.generateRefreshToken(authentication);
+
+            saveUserRefreshToken(userInfoEntity, refreshToken);
+            creatRefreshTokenCookie(response, refreshToken);
+
+            return AuthResponseDto.builder()
+                    .accessToken(accessToken)
+                    .accessTokenExpiry(15 * 60)
+                    .userName(userInfoEntity.getEmployeeCode())
+                    .userRole(userInfoEntity.getUserRole())
+                    .tokenType(TokenType.Bearer)
+                    .build();
+
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Please Try Again");
+        }
+    }
+
+    // ================= REGISTER =================
+    public AuthResponseDto registerUser(UserRegistrationDto dto, HttpServletResponse response) {
+        try {
+            Optional<UserInfoEntity> user = userInfoRepo.findByEmployeeCode(dto.employeeCode());
+            if (user.isPresent()) {
+                throw new Exception("User Already Exist");
+            }
+
+            UserInfoEntity userEntity = userInfoMapper.convertToEntity(dto);
+
+            // ✅ DEFAULT STATUS
+            userEntity.setUserStatus("UNLOCKED");
+
+            // ✅ reason safe
+            userEntity.setReason(dto.reason() != null ? dto.reason() : null);
+
+            Authentication authentication = createAuthenticationObject(userEntity);
+
+            String accessToken = jwtTokenGenerator.generateAccessToken(authentication);
+            String refreshToken = jwtTokenGenerator.generateRefreshToken(authentication);
+
+            userInfoRepo.save(userEntity);
+            saveUserRefreshToken(userEntity, refreshToken);
+            creatRefreshTokenCookie(response, refreshToken);
+
+            return AuthResponseDto.builder()
+                    .accessToken(accessToken)
+                    .accessTokenExpiry(5 * 60)
+                    .userName(userEntity.getEmployeeCode())
+                    .userRole(userEntity.getUserRole())
+                    .tokenType(TokenType.Bearer)
+                    .build();
+
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+        }
+    }
+
+    // ================= LOCK USER =================
+    public String lockUser(String prefix, String year, String code, String reason) {
+
+        String empCode = prefix + "/" + year + "/" + code;
+
+        UserInfoEntity user = userInfoRepo.findByEmployeeCode(empCode)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        if (reason == null || reason.isBlank()) {
+            throw new RuntimeException("Reason is required");
+        }
+
+        user.setUserStatus("LOCKED");
+        user.setReason(reason);
+
+        userInfoRepo.save(user);
+
+        return "User Locked Successfully";
+    }
+
+    // ================= UNLOCK USER =================
+    public String unlockUser(String prefix, String year, String code) {
+
+        String empCode = prefix + "/" + year + "/" + code;
+
+        UserInfoEntity user = userInfoRepo.findByEmployeeCode(empCode)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        user.setUserStatus("UNLOCKED");
+        user.setReason(null);
+
+        userInfoRepo.save(user);
+
+        return "User Unlocked Successfully";
+    }
+
+    // ================= UPDATE =================
+    public UserInfoDto updateUser(String prefix, String year, String code, UserRegistrationDto dto) {
+
+        String empCode = prefix + "/" + year + "/" + code;
+
+        UserInfoEntity user = userInfoRepo.findByEmployeeCode(empCode)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        user.setUserName(dto.userName());
+        user.setDepartmentCode(dto.departmentCode());
+        user.setUserRole(dto.userRole());
+        user.setUserAccess(dto.userAccess());
+        user.setAlternativeUser(dto.alternativeUser());
+
+        if (dto.reason() != null) {
+            user.setReason(dto.reason());
+        }
+
+        userInfoRepo.save(user);
+
+        return convertToDto(user);
+    }
+
+    // ================= GET ALL =================
+    public List<UserInfoDto> getAllUserInfo() {
+        return userInfoRepository.findAll()
+                .stream()
+                .map(this::convertToDto)
+                .collect(Collectors.toList());
+    }
+
+    // ================= DTO =================
+    public UserInfoDto convertToDto(UserInfoEntity entity) {
+        return new UserInfoDto(
+                entity.getUserId(),
+                entity.getEmployeeCode(),
+                entity.getUserName(),
+                entity.getDepartmentCode(),
+                entity.getUserCreatedBy(),
+                entity.getUserCreatedDate(),
+                entity.getUserAccess(),
+                entity.getUserRole(),
+                entity.getUserPassword(),
+                entity.getUserStatus(),
+                entity.getAlternativeUser(),
+                entity.getReason()
+        );
+    }
+
+    // ================= DELETE =================
+    public void deleteUser(String prefix, String year, String code, String deletedBy) {
+
+        String empCode = prefix + "/" + year + "/" + code;
+
+        UserInfoEntity user = userInfoRepo.findByEmployeeCode(empCode)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        if (deletedBy == null || deletedBy.isEmpty()) {
+            throw new RuntimeException("Invalid login user");
+        }
+
+        userInfoRepo.delete(user);
+    }
+
+    // ================= HELPER =================
+    private void saveUserRefreshToken(UserInfoEntity user, String token) {
+        refreshTokenRepo.save(RefreshTokenEntity.builder()
+                .user(user)
+                .refreshToken(token)
+                .revoked(false)
+                .build());
+    }
+
+    private Cookie creatRefreshTokenCookie(HttpServletResponse response, String token) {
+        Cookie cookie = new Cookie("refresh_token", token);
+        cookie.setHttpOnly(true);
+        cookie.setSecure(true);
+        cookie.setMaxAge(15 * 24 * 60 * 60);
+        response.addCookie(cookie);
+        return cookie;
+    }
+
+    private static Authentication createAuthenticationObject(UserInfoEntity user) {
+        String[] roles = user.getUserRole().split(",");
+        GrantedAuthority[] authorities = Arrays.stream(roles)
+                .map(role -> (GrantedAuthority) role::trim)
+                .toArray(GrantedAuthority[]::new);
+
+        return new UsernamePasswordAuthenticationToken(
+                user.getEmployeeCode(),
+                user.getUserPassword(),
+                Arrays.asList(authorities)
+        );
+    }
+}

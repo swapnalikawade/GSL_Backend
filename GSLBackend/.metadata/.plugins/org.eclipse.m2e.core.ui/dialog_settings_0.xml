@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section name="Workbench">
+	<section name="MavenProjectImportWizardPage">
+		<list key="rootDirectory">
+			<item value="C:\Users\swapn\OneDrive\Desktop\intership\GSLBackend\login-outh"/>
+			<item value="C:\Users\swapn\OneDrive\Desktop\intership\GSLBackend\login-outh (1)"/>
+			<item value="C:\Users\swapn\OneDrive\Desktop\intership\GSLBackend\asset"/>
+			<item value="C:\Users\swapn\OneDrive\Desktop\intership\GSLBackend\asset-return (2)"/>
+			<item value="C:\Users\swapn\OneDrive\Desktop\intership\GSLBackend\spare-entry"/>
+			<item value="C:\Users\swapn\OneDrive\Desktop\intership\GSLBackend\asset_replacement"/>
+			<item value="C:\Users\swapn\OneDrive\Desktop\intership\GSLBackend\asset_replacement (2)"/>
+			<item value="C:\Users\swapn\OneDrive\Desktop\intership\GSLBackend\asset_bought"/>
+			<item value="C:\Users\swapn\OneDrive\Desktop\intership\GSLBackend\asset_status_change"/>
+			<item value="C:\Users\swapn\OneDrive\Desktop\intership\GSLBackend\asset-allocation"/>
+			<item value="C:\Users\swapn\OneDrive\Desktop\intership\GSLBackend\api-gateway"/>
+			<item value="C:\Users\swapn\OneDrive\Desktop\intership\GSLBackend\call-logging"/>
+			<item value="C:\Users\swapn\Downloads\login-outh"/>
+			<item value="C:\Users\swapn\Downloads\eureka_server"/>
+			<item value="C:\Users\swapn\Downloads\api-gateway (1)"/>
+		</list>
+		<list key="projectNameTemplate">
+			<item value="[artifactId]"/>
+			<item value="[artifactId]-TRUNK"/>
+			<item value="[artifactId]-[version]"/>
+			<item value="[groupId].[artifactId]"/>
+			<item value="[groupId].[artifactId]-[version]"/>
+			<item value="[name]"/>
+		</list>
+	</section>
+</section>

@@ -1,0 +1,39 @@
+meta {
+  name: save designation all
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://localhost:8304/designation_service/saveAll
+  body: json
+  auth: inherit
+}
+
+body:json {
+  [
+      {
+          "headCompanyName": "wagholi",
+          "designationName": "Software Engineer",
+          "designationCreatedDate": "2024-01-19",
+          "headCompanyId": "502"
+      },
+      {
+          "headCompanyName": "wagholi",
+          "designationName": "Senior Software Engineer",
+          "designationCreatedDate": "2024-01-19",
+          "headCompanyId": "502"
+      },
+      {
+          "headCompanyName": "wagholi",
+          "designationName": "Project Manager",
+          "designationCreatedDate": "2024-01-18",
+          "headCompanyId": "502"
+      }
+  ]
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

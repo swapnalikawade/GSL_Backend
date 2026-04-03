@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring comment="Rename type &apos;com.jwt.oauth.dto.CompanyInfoDto&apos; to &apos;UserInfoDto&apos;&#x0D;&#x0A;- Original project: &apos;login-outh&apos;&#x0D;&#x0A;- Original element: &apos;com.jwt.oauth.dto.CompanyInfoDto&apos;&#x0D;&#x0A;- Renamed element: &apos;com.jwt.oauth.dto.UserInfoDto&apos;&#x0D;&#x0A;- Update references to refactored element&#x0D;&#x0A;- Update textual occurrences in comments and strings" description="Rename type &apos;CompanyInfoDto&apos;" flags="589830" id="org.eclipse.jdt.ui.rename.type" input="/src\/main\/java=/optional=/true=/=/maven.pomderived=/true=/&lt;com.jwt.oauth.dto{CompanyInfoDto.java[CompanyInfoDto" matchStrategy="1" name="UserInfoDto" qualified="false" references="true" similarDeclarations="false" stamp="1772454212061" textual="false" version="1.0"/>
+</session>

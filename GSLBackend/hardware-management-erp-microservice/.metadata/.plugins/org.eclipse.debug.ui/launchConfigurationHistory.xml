@@ -1,0 +1,18 @@
+cy/",
+    "Wildcard match": 1
+  },
+  {
+    "ID": "09f93347-abb4-4f23-a3ce-52696cbd5184",
+    "Platform": "Salesforce",
+    "Category": "Functional",
+    "Cookie / Data Key name": "_KnowledgePageFilter",
+    "Domain": "",
+    "Description": "In Salesforce Classic, used to remember the last user selection for the data category filter in Knowledge.",
+    "Retention period": "session",
+    "Data Controller": "Salesforce",
+    "User Privacy & GDPR Rights Portals": "https://www.salesforce.com/company/privacy/",
+    "Wildcard match": 1
+  },
+  {
+    "ID": "6ae512dc-4fd3-4937-a41f-e0dc8f3091d3",
+    "Platfo

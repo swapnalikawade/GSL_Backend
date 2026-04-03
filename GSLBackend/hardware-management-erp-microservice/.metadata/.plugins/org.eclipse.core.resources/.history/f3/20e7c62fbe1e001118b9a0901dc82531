@@ -1,0 +1,238 @@
+     "message": "McAfee e o logótipo McAfee são marcas comerciais ou registadas da McAfee, LLC ou das suas subsidiárias nos Estados Unidos e outros países. Outros nomes e marcas podem ser reclamados como propriedade de terceiros. Copyright © $year$ McAfee, LLC",
+      "placeholders": {
+         "year": {
+            "content": "$1"
+         }
+      }
+   },
+   "howitworks_share": {
+      "message": "Partilhamos notícias e sugestões para o ajudar a estar seguro e alerta."
+   },
+   "howitworks_social_description": {
+      "message": "Navegue pelas redes sociais com confiança, em sites como o Facebook, LinkedIn, Reddit e outros. Utilizamos cores para codificar as ligações para que saiba quais são seguras para clicar.*"
+   },
+   "howitworks_social_title": {
+      "message": "Proteção de redes sociais"
+   },
+   "howitworks_star_message": {
+      "message": "*Apenas disponível no Windows"
+   },
+   "howitworks_support": {
+      "message": "Suporte"
+   },
+   "howitworks_support_consumer": {
+      "message": "Suporte ao cliente"
+   },
+   "howitworks_tech_scam": {
+      "message": "Proteção contra fraudes de suporte técnico"
+   },
+   "howitworks_tech_scam_description": {
+      "message": "Mantenha o controlo e seja mais esperto que os vigaristas que tentam obter acesso remoto ao seu computador e informações pessoais com alertas de segurança simples."
+   },
+   "howitworks_title": {
+      "message": "A McAfee garante a sua proteção"
+   },
+   "howitworks_url_description": {
+      "message": "Os hackers criam sites maliciosos utilizando endereços que parecem quase idênticos aos verdadeiros. Ajudamos a reencaminhá-lo de volta para um destino seguro se um erro de digitação num URL ou uma ligação enganadora o direcionar para uma localização perigosa.*"
+   },
+   "howitworks_url_title": {
+      "message": "Proteção contra sequestro de URL"
+   },
+   "iframe_banner_message": {
+      "message": "Testámos esta página e bloqueámos o conteúdo proveniente de sites potencialmente perigosos ou suspeitos. Permita este conteúdo apenas se tiver a certeza de que provém de sites seguros."
+   },
+   "iframe_banner_view_all_btn": {
+      "message": "Ver todo o conteúdo bloqueado"
+   },
+   "mb_back_btn_message": {
+      "message": "Anterior"
+   },
+   "mb_banner_learn_more": {
+      "message": "Mais informações"
+   },
+   "mb_banner_manage_settings": {
+      "message": "Gerir definições"
+   },
+   "mb_faq_back_btn_message": {
+      "message": "Anterior"
+   },
+   "mb_faq_description": {
+      "message": "Saiba mais sobre deepfakes de áudio, como os detetamos e os riscos que apresentam."
+   },
+   "mb_faq_title": {
+      "message": "FAQs da proteção contra fraudes com vídeo "
+   },
+   "mb_graph_error": {
+      "message": "Não foi possível apresentar dados de áudio neste momento. Tente mais tarde."
+   },
+   "mb_graph_feature_off": {
+      "message": "O detetor de deepfakes está desativado"
+   },
+   "mb_graph_label_detected": {
+      "message": "Deepfake detetado"
+   },
+   "mb_graph_label_scanning": {
+      "message": "A procurar deepfakes..."
+   },
+   "mb_graph_no_audio": {
+      "message": "Não há áudio em reprodução agora."
+   },
+   "mb_graph_no_video": {
+      "message": "Não há vídeos em reprodução agora."
+   },
+   "mb_info_link_need_help": {
+      "message": "Precisa de ajuda?"
+   },
+   "mb_info_link_need_support": {
+      "message": "Contactar o suporte"
+   },
+   "mb_main_audio_detection_off": {
+      "message": "Desativado"
+   },
+   "mb_main_audio_detection_on": {
+      "message": "Ativada"
+   },
+   "mb_main_audio_detection_title": {
+      "message": "Proteção antifraude"
+   },
+   "mb_main_cur_video": {
+      "message": "Vídeo atual"
+   },
+   "mb_main_deepfake": {
+      "message": "deepfake"
+   },
+   "mb_main_deepfakes": {
+      "message": "deepfakes"
+   },
+   "mb_main_faq_message": {
+      "message": "Saiba como a proteção contra fraudes com vídeo"
+   },
+   "mb_main_faq_title": {
+      "message": "FAQs da proteção contra fraudes com vídeo "
+   },
+   "mb_main_feedback_btn": {
+      "message": "Enviar"
+   },
+   "mb_main_feedback_message": {
+      "message": "Partilhe os seus comentários."
+   },
+   "mb_main_feedback_text": {
+      "message": "Acertámos?"
+   },
+   "mb_main_feedback_thank_you": {
+      "message": "Obrigado!"
+   },
+   "mb_main_hr_flagged": {
+      "message": "hora sinalizada"
+   },
+   "mb_main_hr_scanned": {
+      "message": "hora analisada"
+   },
+   "mb_main_hrs_flagged": {
+      "message": "horas sinalizadas"
+   },
+   "mb_main_hrs_scanned": {
+      "message": "horas analisadas"
+   },
+   "mb_main_min_flagged": {
+      "message": "minutos sinalizados"
+   },
+   "mb_main_min_scanned": {
+      "message": "minuto analisado"
+   },
+   "mb_main_mins_flagged": {
+      "message": "minutos sinalizados"
+   },
+   "mb_main_mins_scanned": {
+      "message": "minutos analisados"
+   },
+   "mb_main_my_data": {
+      "message": "Os meus dados de deteção"
+   },
+   "mb_main_pause_day": {
+      "message": "$day$ dia",
+      "placeholders": {
+         "day": {
+            "content": "$1"
+         }
+      }
+   },
+   "mb_main_pause_hour": {
+      "message": "$hour$ hora",
+      "placeholders": {
+         "hour": {
+            "content": "$1"
+         }
+      }
+   },
+   "mb_main_pause_hours": {
+      "message": "$hours$ horas",
+      "placeholders": {
+         "hours": {
+            "content": "$1"
+         }
+      }
+   },
+   "mb_main_pause_notification": {
+      "message": "Pausar notificações"
+   },
+   "mb_main_snooze": {
+      "message": "Adiar"
+   },
+   "mb_main_snooze_until": {
+      "message": "Adiado até $time$",
+      "placeholders": {
+         "time": {
+            "content": "$1"
+         }
+      }
+   },
+   "mb_main_subscription_banner_buy": {
+      "message": "Comprar"
+   },
+   "mb_main_title": {
+      "message": "Fraudes com vídeo"
+   },
+   "mb_main_trial_end_in_hours_text": {
+      "message": "A avaliação termina em 24 horas"
+   },
+   "mb_main_trial_end_in_plural_text": {
+      "message": "A avaliação termina em $days$ dias",
+      "placeholders": {
+         "days": {
+            "content": "$1"
+         }
+      }
+   },
+   "mb_main_trial_end_in_single_text": {
+      "message": "A avaliação termina em $day$ dia",
+      "placeholders": {
+         "day": {
+            "content": "$1"
+         }
+      }
+   },
+   "mb_main_trial_expired_text": {
+      "message": "A sua avaliação expirou"
+   },
+   "mb_main_what_we_found": {
+      "message": "Eis os resultados encontrados até agora"
+   },
+   "mb_prompt_banner_desc": {
+      "message": "A proteção contra fraudes com vídeo da McAfee está ativada. $mb_banner_learn_more$",
+      "placeholders": {
+         "mb_banner_learn_more": {
+            "content": "$1"
+         }
+      }
+   },
+   "mb_prompt_banner_desc_page": {
+      "message": "A proteção contra fraudes com vídeo está ativada. $mb_banner_manage_settings$",
+      "placeholders": {
+         "mb_banner_manage_settings": {
+            "content": "$1"
+         }
+      }
+   },
+   "mb_sidebar_faq_a1": {
+      "message": "A proteção contra fraudes com vídeo analisa áudio gerado por IA reproduzido no seu browser. \u003Cbr>\u003Cbr> Vamos notificá-lo se detetarmos áudio gerado por IA em algum vídeo que estiver a ver. Na notificação poderá ver que partes do áudio são falsas. \u003Cbr>\u003Cbr>Embora analisem

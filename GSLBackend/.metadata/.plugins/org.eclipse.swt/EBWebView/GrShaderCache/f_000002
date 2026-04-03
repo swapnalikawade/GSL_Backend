@@ -1,0 +1,400 @@
+<div class="company-container">
+  <!-- HEADER -->
+  <div class="container-fluid py-3">
+    <div class="row align-items-start">
+      <!-- Left Section -->
+      <div class="col-lg-6 col-md-6 col-sm-12 mb-2 mb-md-0">
+        <h2 class="company-name">{{ companyName }}</h2>
+        <div class="d-flex flex-column flex-sm-row gap-2">
+          <span class="company-email">{{ companyEmail }}</span>
+          <span class="breadcrumb-date">{{ today | date : 'dd MMM yyyy' }}</span>
+        </div>
+      </div>
+
+      <!-- Right Section: Always top-right -->
+      <div class="col-lg-6 col-md-6 col-sm-12 d-flex justify-content-md-end justify-content-start">
+        <h6 class="breadcrumb">
+          <i class="fa-solid fa-house"></i> Home
+          <i class="fa-solid fa-angle-right mx-2"></i>
+
+          <i class="fa-solid fa-layer-group"></i> Master
+          <i class="fa-solid fa-angle-right mx-2"></i>
+          <i class="fa-solid fa-user-tie"></i>
+          Employee
+        </h6>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABS-->
+  <div class="tabs-wrapper">
+    <div class="tabs-container">
+      <div
+        class="tab"
+        *ngFor="let tab of tabs"
+        [class.active]="activeTab === tab.key"
+        (click)="activeTab = tab.key"
+      >
+        <i [class]="tab.icon"></i> {{ tab.label }}
+      </div>
+    </div>
+  </div>
+
+  <!-- FORMS ARE IN CARD -->
+  <div class="form-card">
+    <!-- DETAILS FORM -->
+    <div *ngIf="activeTab === 'details'" class="company-details-container">
+      <h3 class="section-title"><i class="fa-solid fa-address-card"></i> Employee Details</h3>
+      <hr class="mt-0 mb-3" />
+
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <!-- Show entries -->
+        <div class="toolbar-item show-entries">
+          <label for="showEntries">Show</label>
+          <select id="showEntries" (change)="onChangeItemsPerPage($event)">
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="25">25</option>
+            <option value="50">50</option>
+          </select>
+          <span>entries</span>
+        </div>
+
+        <!-- Export buttons -->
+        <div class="toolbar-item export-buttons">
+          <button class="btn-doc" (click)="exportDoc()">
+            <i class="fa-solid fa-file-word"></i> DOC
+          </button>
+          <button class="btn-pdf" (click)="exportPDF()">
+            <i class="fa-solid fa-file-pdf"></i> PDF
+          </button>
+          <button class="btn-excel" (click)="exportExcel()">
+            <i class="fa-solid fa-file-excel"></i> Excel
+          </button>
+        </div>
+
+        <!-- Search + Delete -->
+        <div class="search-delete-group">
+          <!-- DELETE BUTTON -->
+          <div class="delete-btn" *ngIf="selectedRows.length > 0">
+            <button (click)="deleteSelectedRows()"><i class="fa-solid fa-trash"></i> Delete</button>
+          </div>
+
+          <!-- SEARCH BOX -->
+          <div class="search-box">
+            <input type="text" placeholder="Search..." (input)="applyFilter($event)" />
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th><input type="checkbox" (change)="toggleAll($event)" /></th>
+
+              <th>
+                Employee ID
+                <i class="fa-solid fa-arrow-up" (click)="sortTable('employeeId', 'asc')"></i>
+                <i class="fa-solid fa-arrow-down" (click)="sortTable('employeeId', 'desc')"></i>
+              </th>
+              <th>
+                Emp ID
+                <i class="fa-solid fa-arrow-up" (click)="sortTable('empId', 'asc')"></i>
+                <i class="fa-solid fa-arrow-down" (click)="sortTable('empId', 'desc')"></i>
+              </th>
+
+              <th>
+                Employee Name
+                <i class="fa-solid fa-arrow-up" (click)="sortTable('employeeName', 'asc')"></i>
+                <i class="fa-solid fa-arrow-down" (click)="sortTable('employeeName', 'desc')"></i>
+              </th>
+              <th>
+                Employee Phone
+                <i class="fa-solid fa-arrow-up" (click)="sortTable('employeePhone', 'asc')"></i>
+                <i class="fa-solid fa-arrow-down" (click)="sortTable('employeePhone', 'desc')"></i>
+              </th>
+              <th>
+                Marital Status
+                <i
+                  class="fa-solid fa-arrow-up"
+                  (click)="sortTable('employeeMaritalStatus', 'asc')"
+                ></i>
+                <i
+                  class="fa-solid fa-arrow-down"
+                  (click)="sortTable('employeeMaritalStatus;', 'desc')"
+                ></i>
+              </th>
+              <th>
+                Blood Group
+                <i
+                  class="fa-solid fa-arrow-up"
+                  (click)="sortTable('employeeBloodGroup', 'asc')"
+                ></i>
+                <i
+                  class="fa-solid fa-arrow-down"
+                  (click)="sortTable('employeeBloodGroup', 'desc')"
+                ></i>
+              </th>
+              <th>
+                DOB
+                <i class="fa-solid fa-arrow-up" (click)="sortTable('employeeDOB', 'asc')"></i>
+                <i class="fa-solid fa-arrow-down" (click)="sortTable('employeeDOB', 'desc')"></i>
+              </th>
+              <th>
+                Email
+                <i
+                  class="fa-solid fa-arrow-up"
+                  (click)="sortTable('employeeEmailAddress', 'asc')"
+                ></i>
+                <i
+                  class="fa-solid fa-arrow-down"
+                  (click)="sortTable('employeeEmailAddress', 'desc')"
+                ></i>
+              </th>
+              <th>
+                Address 1
+                <i class="fa-solid fa-arrow-up" (click)="sortTable('employeeAddress1', 'asc')"></i>
+                <i
+                  class="fa-solid fa-arrow-down"
+                  (click)="sortTable('employeeAddress1', 'desc')"
+                ></i>
+              </th>
+              <th>
+                Address 2
+                <i class="fa-solid fa-arrow-up" (click)="sortTable('employeeAddress2', 'asc')"></i>
+                <i
+                  class="fa-solid fa-arrow-down"
+                  (click)="sortTable('employeeAddress2', 'desc')"
+                ></i>
+              </th>
+              <th>
+                City
+                <i class="fa-solid fa-arrow-up" (click)="sortTable('employeeCity', 'asc')"></i>
+                <i class="fa-solid fa-arrow-down" (click)="sortTable('employeeCity', 'desc')"></i>
+              </th>
+              <th>
+                State
+                <i class="fa-solid fa-arrow-up" (click)="sortTable('employeeState', 'asc')"></i>
+                <i class="fa-solid fa-arrow-down" (click)="sortTable('employeeState', 'desc')"></i>
+              </th>
+              <th>
+                Country
+                <i class="fa-solid fa-arrow-up" (click)="sortTable('employeeCountry', 'asc')"></i>
+                <i
+                  class="fa-solid fa-arrow-down"
+                  (click)="sortTable('employeeCountry', 'desc')"
+                ></i>
+              </th>
+              <th>
+                Pin Code
+                <i class="fa-solid fa-arrow-up" (click)="sortTable('employeePinCode', 'asc')"></i>
+                <i
+                  class="fa-solid fa-arrow-down"
+                  (click)="sortTable('employeePinCode', 'desc')"
+                ></i>
+              </th>
+              <th>
+                Company
+                <i class="fa-solid fa-arrow-up" (click)="sortTable('employeeCompany', 'asc')"></i>
+                <i
+                  class="fa-solid fa-arrow-down"
+                  (click)="sortTable('employeeCompany', 'desc')"
+                ></i>
+              </th>
+              <th>
+                Designation
+                <i
+                  class="fa-solid fa-arrow-up"
+                  (click)="sortTable('employeeDesignation', 'asc')"
+                ></i>
+                <i
+                  class="fa-solid fa-arrow-down"
+                  (click)="sortTable('employeeDesignation', 'desc')"
+                ></i>
+              </th>
+              <th>
+                Designation Name
+                <i class="fa-solid fa-arrow-up" (click)="sortTable('designationName', 'asc')"></i>
+                <i
+                  class="fa-solid fa-arrow-down"
+                  (click)="sortTable('designationName', 'desc')"
+                ></i>
+              </th>
+              <th>
+                Card Number
+                <i
+                  class="fa-solid fa-arrow-up"
+                  (click)="sortTable('employeeCardNumber', 'asc')"
+                ></i>
+                <i
+                  class="fa-solid fa-arrow-down"
+                  (click)="sortTable('employeeCardNumber', 'desc')"
+                ></i>
+              </th>
+              <th>
+                PF
+                <i class="fa-solid fa-arrow-up" (click)="sortTable('employeePfNo', 'asc')"></i>
+                <i class="fa-solid fa-arrow-down" (click)="sortTable('employeePfNo', 'desc')"></i>
+              </th>
+              <th>
+                Status
+                <i class="fa-solid fa-arrow-up" (click)="sortTable('employeeStatus', 'asc')"></i>
+                <i class="fa-solid fa-arrow-down" (click)="sortTable('employeeStatus', 'desc')"></i>
+              </th>
+              <th>
+                Employee Department
+                <i
+                  class="fa-solid fa-arrow-up"
+                  (click)="sortTable('employeeDepartment', 'asc')"
+                ></i>
+                <i
+                  class="fa-solid fa-arrow-down"
+                  (click)="sortTable('employeeDepartment', 'desc')"
+                ></i>
+              </th>
+              <th>
+                Department Name
+                <i class="fa-solid fa-arrow-up" (click)="sortTable('departmentName', 'asc')"></i>
+                <i class="fa-solid fa-arrow-down" (click)="sortTable('departmentName', 'desc')"></i>
+              </th>
+              <th>
+                Employee Type
+                <i class="fa-solid fa-arrow-up" (click)="sortTable('employeeType', 'asc')"></i>
+                <i class="fa-solid fa-arrow-down" (click)="sortTable('employeeType', 'desc')"></i>
+              </th>
+              <th>
+                Grade
+                <i class="fa-solid fa-arrow-up" (click)="sortTable('employeeGrade', 'asc')"></i>
+                <i class="fa-solid fa-arrow-down" (click)="sortTable('employeeGrade', 'desc')"></i>
+              </th>
+              <th>
+                Date
+                <i
+                  class="fa-solid fa-arrow-up"
+                  (click)="sortTable('employeeJoiningDate', 'asc')"
+                ></i>
+                <i
+                  class="fa-solid fa-arrow-down"
+                  (click)="sortTable('employeeJoiningDate', 'desc')"
+                ></i>
+              </th>
+              <th>
+                Shift Type
+                <i class="fa-solid fa-arrow-up" (click)="sortTable('employeeShiftType', 'asc')"></i>
+                <i
+                  class="fa-solid fa-arrow-down"
+                  (click)="sortTable('employeeShiftType', 'desc')"
+                ></i>
+              </th>
+              <th>
+                Shift
+                <i class="fa-solid fa-arrow-up" (click)="sortTable('employeeShift', 'asc')"></i>
+                <i class="fa-solid fa-arrow-down" (click)="sortTable('employeeShift', 'desc')"></i>
+              </th>
+              <th>
+                shift Name
+                <i class="fa-solid fa-arrow-up" (click)="sortTable('shiftName', 'asc')"></i>
+                <i class="fa-solid fa-arrow-down" (click)="sortTable('shiftName', 'desc')"></i>
+              </th>
+              <th>
+                shiftInTime
+                <i class="fa-solid fa-arrow-up" (click)="sortTable('shiftInTime', 'asc')"></i>
+                <i class="fa-solid fa-arrow-down" (click)="sortTable('shiftInTime', 'desc')"></i>
+              </th>
+              <th>
+                shiftOutTime
+                <i class="fa-solid fa-arrow-up" (click)="sortTable('shiftOutTime', 'asc')"></i>
+                <i class="fa-solid fa-arrow-down" (click)="sortTable('shiftOutTime', 'desc')"></i>
+              </th>
+              <th>
+                shiftStartDate
+                <i class="fa-solid fa-arrow-up" (click)="sortTable('shiftStartDate', 'asc')"></i>
+                <i class="fa-solid fa-arrow-down" (click)="sortTable('shiftStartDate', 'desc')"></i>
+              </th>
+              <th>
+                firstWeekOff
+                <i class="fa-solid fa-arrow-up" (click)="sortTable('firstWeekOff', 'asc')"></i>
+                <i class="fa-solid fa-arrow-down" (click)="sortTable('firstWeekOff', 'desc')"></i>
+              </th>
+              <th>
+                firstOffDays
+                <i class="fa-solid fa-arrow-up" (click)="sortTable('firstOffDays', 'asc')"></i>
+                <i class="fa-solid fa-arrow-down" (click)="sortTable('firstOffDays', 'desc')"></i>
+              </th>
+              <th>
+                secondWeekOff
+                <i class="fa-solid fa-arrow-up" (click)="sortTable('secondWeekOff', 'asc')"></i>
+                <i class="fa-solid fa-arrow-down" (click)="sortTable('secondWeekOff', 'desc')"></i>
+              </th>
+              <th>
+                secondOffDays
+                <i class="fa-solid fa-arrow-up" (click)="sortTable('secondOffDays', 'asc')"></i>
+                <i class="fa-solid fa-arrow-down" (click)="sortTable('secondOffDays', 'desc')"></i>
+              </th>
+              <th>
+                workTimeOption
+                <i class="fa-solid fa-arrow-up" (click)="sortTable('workTimeOption', 'asc')"></i>
+                <i class="fa-solid fa-arrow-down" (click)="sortTable('workTimeOption', 'desc')"></i>
+              </th>
+              <th>
+                workByShiftCLateMin
+                <i
+                  class="fa-solid fa-arrow-up"
+                  (click)="sortTable('workByShiftCLateMin', 'asc')"
+                ></i>
+                <i
+                  class="fa-solid fa-arrow-down"
+                  (click)="sortTable('workByShiftCLateMin', 'desc')"
+                ></i>
+              </th>
+              <th>
+                ShiftGearlyMin
+                <i
+                  class="fa-solid fa-arrow-up"
+                  (click)="sortTable('workByShiftGearlyMin', 'asc')"
+                ></i>
+                <i
+                  class="fa-solid fa-arrow-down"
+                  (click)="sortTable('workByShiftGearlyMin', 'desc')"
+                ></i>
+              </th>
+              <th>
+                ShiftOT
+                <i class="fa-solid fa-arrow-up" (click)="sortTable('workByShiftOT', 'asc')"></i>
+                <i class="fa-solid fa-arrow-down" (click)="sortTable('workByShiftOT', 'desc')"></i>
+              </th>
+              <th>
+                EmployeeWiseFulldays
+                <i
+                  class="fa-solid fa-arrow-up"
+                  (click)="sortTable('workByEmployeeWiseFulldays', 'asc')"
+                ></i>
+                <i
+                  class="fa-solid fa-arrow-down"
+                  (click)="sortTable('workByEmployeeWiseFulldays', 'desc')"
+                ></i>
+              </th>
+              <th>
+                EmployeeWiseHalfdays
+                <i
+                  class="fa-solid fa-arrow-up"
+                  (click)="sortTable('workByEmployeeWiseHalfdays', 'asc')"
+                ></i>
+                <i
+                  class="fa-solid fa-arrow-down"
+                  (click)="sortTable('workByEmployeeWiseHalfdays', 'desc')"
+                ></i>
+              </th>
+              <th>
+                EmployeeWiseCLateMin
+                <i
+                  class="fa-solid fa-arrow-up"
+                  (click)="sortTable('workByEmployeeWiseCLateMin', 'asc')"
+                ></i>
+                <i
+                  class="fa-solid fa-arrow-down"
+                  (click)="sortTable('workByEmplo

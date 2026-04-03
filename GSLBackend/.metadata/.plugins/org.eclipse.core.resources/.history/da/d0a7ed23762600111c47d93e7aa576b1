@@ -1,0 +1,86 @@
+   /*headMessage*/
+            void 0,
+            intersectionState
+          )) {
+            result2 &= skipFalse ? -1 /* True */ : isRelatedTo(
+              source2,
+              getFalseTypeFromConditionalType(c),
+              2 /* Target */,
+              /*reportErrors*/
+              false,
+              /*headMessage*/
+              void 0,
+              intersectionState
+            );
+            if (result2) {
+              return result2;
+            }
+          }
+        }
+      } else if (targetFlags & 134217728 /* TemplateLiteral */) {
+        if (sourceFlags & 134217728 /* TemplateLiteral */) {
+          if (relation === comparableRelation) {
+            return templateLiteralTypesDefinitelyUnrelated(source2, target2) ? 0 /* False */ : -1 /* True */;
+          }
+          instantiateType(source2, reportUnreliableMapper);
+        }
+        if (isTypeMatchedByTemplateLiteralType(source2, target2)) {
+          return -1 /* True */;
+        }
+      } else if (target2.flags & 268435456 /* StringMapping */) {
+        if (!(source2.flags & 268435456 /* StringMapping */)) {
+          if (isMemberOfStringMapping(source2, target2)) {
+            return -1 /* True */;
+          }
+        }
+      }
+      if (sourceFlags & 8650752 /* TypeVariable */) {
+        if (!(sourceFlags & 8388608 /* IndexedAccess */ && targetFlags & 8388608 /* IndexedAccess */)) {
+          const constraint = getConstraintOfType(source2) || unknownType;
+          if (result2 = isRelatedTo(
+            constraint,
+            target2,
+            1 /* Source */,
+            /*reportErrors*/
+            false,
+            /*headMessage*/
+            void 0,
+            intersectionState
+          )) {
+            return result2;
+          } else if (result2 = isRelatedTo(
+            getTypeWithThisArgument(constraint, source2),
+            target2,
+            1 /* Source */,
+            reportErrors2 && constraint !== unknownType && !(targetFlags & sourceFlags & 262144 /* TypeParameter */),
+            /*headMessage*/
+            void 0,
+            intersectionState
+          )) {
+            return result2;
+          }
+          if (isMappedTypeGenericIndexedAccess(source2)) {
+            const indexConstraint = getConstraintOfType(source2.indexType);
+            if (indexConstraint) {
+              if (result2 = isRelatedTo(getIndexedAccessType(source2.objectType, indexConstraint), target2, 1 /* Source */, reportErrors2)) {
+                return result2;
+              }
+            }
+          }
+        }
+      } else if (sourceFlags & 4194304 /* Index */) {
+        const isDeferredMappedIndex = shouldDeferIndexType(source2.type, source2.indexFlags) && getObjectFlags(source2.type) & 32 /* Mapped */;
+        if (result2 = isRelatedTo(stringNumberSymbolType, target2, 1 /* Source */, reportErrors2 && !isDeferredMappedIndex)) {
+          return result2;
+        }
+        if (isDeferredMappedIndex) {
+          const mappedType = source2.type;
+          const nameType = getNameTypeFromMappedType(mappedType);
+          const sourceMappedKeys = nameType && isMappedTypeWithKeyofConstraintDeclaration(mappedType) ? getApparentMappedTypeKeys(nameType, mappedType) : nameType || getConstraintTypeFromMappedType(mappedType);
+          if (result2 = isRelatedTo(sourceMappedKeys, target2, 1 /* Source */, reportErrors2)) {
+            return result2;
+          }
+        }
+      } else if (sourceFlags & 134217728 /* TemplateLiteral */ && !(targetFlags & 524288 /* Object */)) {
+        if (!(targetFlags & 134217728 /* TemplateLiteral */)) {
+          const constraint = getB

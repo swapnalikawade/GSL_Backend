@@ -1,0 +1,127 @@
+server:
+  port: 8300
+
+spring:
+  application:
+    name: API-GATEWAY
+
+  main:
+    allow-bean-definition-overriding: true
+
+  cloud:
+    gateway:
+      routes:
+
+        - id: department-microservice
+          uri: http://localhost:8303
+          predicates:
+            - Path=/department_service/**
+
+        - id: designation-microservice
+          uri: http://localhost:8304
+          predicates:
+            - Path=/designation_service/**
+
+        - id: employee-microservice
+          uri: http://localhost:8305
+          predicates:
+            - Path=/employee_service/**
+
+        - id: asset-type-microservice
+          uri: http://localhost:8306
+          predicates:
+            - Path=/asset_type_service/**
+
+        - id: asset-make-microservice
+          uri: http://localhost:8307
+          predicates:
+            - Path=/asset_make_service/**
+
+        - id: purchase-order-microservice
+          uri: http://localhost:8308
+          predicates:
+            - Path=/purchase_order_service/**
+
+        - id: asset-microservice
+          uri: http://localhost:8309
+          predicates:
+            - Path=/asset_service/**
+
+        - id: call-logging-microservice
+          uri: http://localhost:8310
+          predicates:
+            - Path=/call_logging_service/**
+
+        - id: asset-allocation-microservice
+          uri: http://localhost:8311
+          predicates:
+            - Path=/asset_allocation_service/**
+
+        - id: spare-entry-microservice
+          uri: http://localhost:8312
+          predicates:
+            - Path=/spare_entry_service/**
+
+        - id: asset-returned-microservice
+          uri: http://localhost:8313
+          predicates:
+            - Path=/asset_returned_service/**
+
+        - id: asset-bought-microservice
+          uri: http://localhost:8314
+          predicates:
+            - Path=/asset_bought_service/**
+
+        - id: asset-replacement-microservice
+          uri: http://localhost:8315
+          predicates:
+            - Path=/asset_replacement_service/**
+
+        - id: asset-change-status-microservice
+          uri: http://localhost:8316
+          predicates:
+            - Path=/asset_change_status_service/**
+
+        - id: late-coming-reason
+          uri: http://localhost:8501
+          predicates:
+            - Path=/late_coming_reason_microservice/**
+
+        - id: assign-shift-daywise
+          uri: http://localhost:6897
+          predicates:
+            - Path=/assign_shift_daywise/**
+
+        - id: manual-attendance-departmentwise
+          uri: http://localhost:8390
+          predicates:
+            - Path=/manualAttendanceDepartmentAndMonthwise/**
+
+        - id: login-outh
+          uri: http://localhost:8700
+          predicates:
+            - Path=/**
+
+# Eureka
+eureka:
+  instance:
+    prefer-ip-address: true
+  client:
+    fetch-registry: true
+    register-with-eureka: true
+    service-url:
+      defaultZone: http://server.relianceacademyindia.com:8182/eureka
+
+# ✅ JWT PUBLIC KEY (MOST IMPORTANT)
+jwt:
+  public-key: |
+    -----BEGIN PUBLIC KEY-----
+    MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAq0kI4Bu/tRQJ1wfhSLhQ
+    Vt5oc4s5kzI/0x2Bc2I+s2xHyq6BRcKJv6IEkQGEAfPljdrG0vUBUpy/0c8pgvdv
+    IEydhS7cKKSSIp/xLnPmeTfoNdlY1CqnL1K1ywKDn4mplPMVPl0XxcOR02x1jHXy
+    jW9p6lO+oIgQaro0RS08ryduurMa38yYGwy12GdjuGE8zhEh/RcirJevYjzmB5LC
+    ubSEPKmjQiI4pwht5HBZQ9Nmqa0l1+0f8VH4jLNiQEvef4Rlch1NgPgOWLoegD/+
+    HXFy00rXdDDJg5aSuN5OBJimYXOaTeA91UxiFi13UZVto0GzHZIMu7UH1wO3tAO2
+    SQIDAQAB
+    -----END PUBLIC KEY-----
+

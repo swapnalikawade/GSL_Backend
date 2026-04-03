@@ -1,0 +1,5 @@
+package com.coder.locking.unlocking.repository;
+
+public interface lockingUnlockingRepostiory {
+
+}

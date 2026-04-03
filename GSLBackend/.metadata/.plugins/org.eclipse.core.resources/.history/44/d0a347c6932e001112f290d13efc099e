@@ -1,0 +1,5 @@
+package com.jwt.oauth.dto;
+
+public class ChangePasswordDto {
+
+}
